@@ -1,0 +1,6 @@
+{
+  "name": "Lumad Lingua - Mansaka Language Preservation Platform",
+  "description": "An interactive, gamified mobile platform powered by on-device ML speech analysis, serpentine curriculum maps, and real-time PvP duels for preserving the indigenous Mansaka language.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
