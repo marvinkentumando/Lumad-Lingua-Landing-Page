@@ -40,7 +40,8 @@ import {
   RefreshCw,
   Info,
   Check,
-  AlertCircle
+  AlertCircle,
+  QrCode
 } from 'lucide-react';
 
 export default function App() {
@@ -105,11 +106,11 @@ export default function App() {
       tag: 'Rewards & Cosmetics'
     },
     {
-      title: 'Educator Roster Analytics',
-      category: 'Classroom',
-      desc: 'Class join codes (MANSAKA101), student engagement tracking, and automated performance reports.',
+      title: 'Mansaka Dictionary & Bookmarks',
+      category: 'Dictionary',
+      desc: 'Offline vocabulary archive with category filters, slow-motion audio playback (1.0x, 0.75x, 0.5x), and persistent study bookmarks.',
       image: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=800&q=80',
-      tag: 'Teacher Dashboard'
+      tag: 'Offline Lexicon'
     }
   ];
 
@@ -180,8 +181,12 @@ export default function App() {
           
           {/* Logo */}
           <a href="#" className="flex items-center gap-3 group">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] flex items-center justify-center text-[#FFD54F] shadow-md group-hover:scale-105 transition-transform">
-              <Leaf className="w-6 h-6" />
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] border border-[#FFD54F]/30 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform overflow-hidden p-1.5">
+              <img
+                src="/assets/aistudio/logo_2_64ed2115.png"
+                alt="Lumad Lingua Logo"
+                className="w-full h-full object-contain filter drop-shadow"
+              />
             </div>
             <div>
               <span className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#1E3A22]">
@@ -297,14 +302,14 @@ export default function App() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
             
-            {/* Left Content */}
-            <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-              <h1 style={{ lineHeight: '60px' }} className="text-4xl sm:text-5xl lg:text-6xl font-black text-[#1E3A22] leading-tight">
-                Preserving, Teaching, and Celebrating the Indigenous <span className="text-[#A91D3A] underline decoration-[#FFC200] decoration-wavy decoration-2">Mansaka Language</span>
+            {/* Left Content (Tightened & Punchy) */}
+            <div className="lg:col-span-7 order-2 lg:order-1 space-y-6 text-center lg:text-left">
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-[#1E3A22] leading-snug sm:leading-[60px]">
+                Preserving the <span className="text-[#A91D3A] underline decoration-[#FFC200] decoration-wavy decoration-2">Mansaka Language</span> Through Play
               </h1>
 
               <p className="text-lg sm:text-xl text-[#1E3A22]/80 font-medium max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-                An interactive, gamified mobile platform powered by on-device ML speech analysis, serpentine curriculum maps, and real-time PvP duels dedicated to protecting indigenous Lumad linguistic heritage.
+                An interactive mobile app featuring offline speech scoring, gamified learning paths, and real-time PvP duels dedicated to protecting indigenous Lumad heritage.
               </p>
 
               {/* Action Buttons */}
@@ -336,15 +341,11 @@ export default function App() {
                   <CheckCircle2 className="w-4 h-4 text-[#2E5A36]" />
                   <span>100% Offline Functional</span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#2E5A36]" />
-                  <span>Davao de Oro State College</span>
-                </div>
               </div>
             </div>
 
             {/* Right Transparent Waving GIF */}
-            <div className="lg:col-span-5 flex justify-center">
+            <div className="lg:col-span-5 order-1 lg:order-2 flex justify-center">
               <div className="relative w-full max-w-xl flex items-center justify-center animate-float">
                 <div className="absolute w-[420px] h-[420px] bg-gradient-to-tr from-[#FFC200]/30 to-[#2E5A36]/30 rounded-full blur-3xl pointer-events-none"></div>
                 <img
@@ -375,15 +376,15 @@ export default function App() {
             </p>
           </div>
 
-          {/* Core Objectives Grid */}
+          {/* Core Objectives Bullet Points */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
             <div className="bg-[#FEF8ED] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm hover:shadow-md transition-shadow">
               <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] flex items-center justify-center text-[#FFD54F] mb-6 shadow-md">
                 <BookOpen className="w-7 h-7" />
               </div>
-              <h3 className="text-xl font-bold text-[#1E3A22] mb-3">Digitalize & Preserve</h3>
+              <h3 className="text-xl font-bold text-[#1E3A22] mb-3">Cultural Preservation</h3>
               <p className="text-[#1E3A22]/70 text-sm leading-relaxed">
-                Digitalize authentic Mansaka vocabulary, native audio pronunciations, and oral traditions curated directly with tribal elders.
+                Archiving authentic Mansaka vocabulary, native audio pronunciations, and oral traditions curated directly with tribal elders.
               </p>
             </div>
 
@@ -391,9 +392,9 @@ export default function App() {
               <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] flex items-center justify-center text-[#1E3A22] mb-6 shadow-md">
                 <Sparkles className="w-7 h-7" />
               </div>
-              <h3 className="text-xl font-bold text-[#1E3A22] mb-3">Gamified Curriculum</h3>
+              <h3 className="text-xl font-bold text-[#1E3A22] mb-3">Accessible Learning</h3>
               <p className="text-[#1E3A22]/70 text-sm leading-relaxed">
-                Provide an accessible, engaging, and rewarding learning path for young learners and heritage speakers worldwide.
+                Providing an engaging, gamified curriculum designed to captivate young learners and heritage speakers alike.
               </p>
             </div>
 
@@ -401,9 +402,9 @@ export default function App() {
               <div className="w-14 h-14 rounded-2xl bg-[#A91D3A] flex items-center justify-center text-[#FFD54F] mb-6 shadow-md">
                 <Cpu className="w-7 h-7" />
               </div>
-              <h3 className="text-xl font-bold text-[#1E3A22] mb-3">100% Offline AI</h3>
+              <h3 className="text-xl font-bold text-[#1E3A22] mb-3">Offline-First AI</h3>
               <p className="text-[#1E3A22]/70 text-sm leading-relaxed">
-                Enable robust on-device acoustic speech evaluation for remote Lumad communities in Mindanao without reliable internet access.
+                Deploying robust on-device speech evaluation for remote mountain communities without reliable internet access.
               </p>
             </div>
           </div>
@@ -419,7 +420,7 @@ export default function App() {
                 Preventing Indigenous Language Loss in Davao de Oro
               </h3>
               <p className="text-[#1E3A22]/80 leading-relaxed text-sm sm:text-base">
-                Rapid urban migration, dominance of regional and global media languages, and a severe lack of standardized digital learning materials threaten the survival of the Mansaka language. Lumad Lingua directly tackles this by turning language learning into an addictive, rewarding mobile experience.
+                Rapid urban migration, dominance of regional media languages, and a severe lack of standardized digital learning materials threaten the survival of Mansaka. Lumad Lingua directly tackles this by turning language learning into an addictive, rewarding mobile experience.
               </p>
             </div>
 
@@ -462,7 +463,7 @@ export default function App() {
         </div>
       </section>
 
-      {/* 4. SYSTEM FEATURES (3x2 Grid) */}
+      {/* 4. SYSTEM FEATURES (3x2 Grid with Status Badges) */}
       <section id="features" className="py-20 bg-[#FEF8ED]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
@@ -481,7 +482,10 @@ export default function App() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             
             {/* Feature 1 */}
-            <div className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm hover:shadow-md transition-all group">
+            <div className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm hover:shadow-md transition-all group relative">
+              <span className="absolute top-6 right-6 text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-md bg-[#2E5A36]/10 text-[#2E5A36]">
+                Interactive Map
+              </span>
               <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] flex items-center justify-center text-[#1E3A22] mb-6 shadow-md group-hover:scale-110 transition-transform">
                 <Sparkles className="w-7 h-7" />
               </div>
@@ -492,7 +496,10 @@ export default function App() {
             </div>
 
             {/* Feature 2 */}
-            <div className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm hover:shadow-md transition-all group">
+            <div className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm hover:shadow-md transition-all group relative">
+              <span className="absolute top-6 right-6 text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-md bg-[#A91D3A]/10 text-[#A91D3A]">
+                AI-Powered
+              </span>
               <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] flex items-center justify-center text-[#FFD54F] mb-6 shadow-md group-hover:scale-110 transition-transform">
                 <Mic className="w-7 h-7" />
               </div>
@@ -503,7 +510,10 @@ export default function App() {
             </div>
 
             {/* Feature 3 */}
-            <div className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm hover:shadow-md transition-all group">
+            <div className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm hover:shadow-md transition-all group relative">
+              <span className="absolute top-6 right-6 text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-md bg-[#2E5A36]/10 text-[#2E5A36]">
+                Offline Ready
+              </span>
               <div className="w-14 h-14 rounded-2xl bg-[#A91D3A] flex items-center justify-center text-[#FFD54F] mb-6 shadow-md group-hover:scale-110 transition-transform">
                 <BookOpen className="w-7 h-7" />
               </div>
@@ -514,7 +524,10 @@ export default function App() {
             </div>
 
             {/* Feature 4 */}
-            <div className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm hover:shadow-md transition-all group">
+            <div className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm hover:shadow-md transition-all group relative">
+              <span className="absolute top-6 right-6 text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-md bg-[#FFD54F]/30 text-[#1E3A22]">
+                Multiplayer
+              </span>
               <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] flex items-center justify-center text-[#FFD54F] mb-6 shadow-md group-hover:scale-110 transition-transform">
                 <Swords className="w-7 h-7" />
               </div>
@@ -525,7 +538,10 @@ export default function App() {
             </div>
 
             {/* Feature 5 */}
-            <div className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm hover:shadow-md transition-all group">
+            <div className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm hover:shadow-md transition-all group relative">
+              <span className="absolute top-6 right-6 text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-md bg-[#2E5A36]/10 text-[#2E5A36]">
+                Gamification
+              </span>
               <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] flex items-center justify-center text-[#1E3A22] mb-6 shadow-md group-hover:scale-110 transition-transform">
                 <ShoppingBag className="w-7 h-7" />
               </div>
@@ -536,7 +552,10 @@ export default function App() {
             </div>
 
             {/* Feature 6 */}
-            <div className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm hover:shadow-md transition-all group">
+            <div className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm hover:shadow-md transition-all group relative">
+              <span className="absolute top-6 right-6 text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-md bg-[#A91D3A]/10 text-[#A91D3A]">
+                Classroom
+              </span>
               <div className="w-14 h-14 rounded-2xl bg-[#A91D3A] flex items-center justify-center text-[#FFD54F] mb-6 shadow-md group-hover:scale-110 transition-transform">
                 <School className="w-7 h-7" />
               </div>
@@ -877,7 +896,7 @@ export default function App() {
         </div>
       </section>
 
-      {/* 7. SYSTEM REQUIREMENTS */}
+      {/* 7. SYSTEM REQUIREMENTS (Side-by-Side Comparison Cards) */}
       <section id="requirements" className="py-20 bg-[#FEF8ED]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
@@ -893,70 +912,71 @@ export default function App() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
             
-            {/* Supported OS */}
-            <div className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] flex items-center justify-center text-[#FFD54F] mb-6 shadow-md">
-                <Smartphone className="w-6 h-6" />
+            {/* Minimum Specs Card */}
+            <div className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm space-y-6">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-2xl bg-[#2E5A36]/10 text-[#2E5A36] flex items-center justify-center font-bold">
+                  <Smartphone className="w-6 h-6" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold text-[#1E3A22]">Minimum Requirements</h3>
+                  <p className="text-xs text-[#1E3A22]/70">For basic offline learning & speech lab</p>
+                </div>
               </div>
-              <h3 className="text-xl font-bold text-[#1E3A22] mb-4">Supported OS</h3>
-              <ul className="space-y-3 text-sm text-[#1E3A22]/80">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#A91D3A]" />
-                  <span><strong>Android:</strong> Android 8.0 (Oreo) or higher (API 26+)</span>
+
+              <ul className="space-y-3 text-sm text-[#1E3A22]/80 pt-2">
+                <li className="flex items-center justify-between border-b border-[#1E3A22]/10 pb-2">
+                  <span className="font-bold">Supported OS</span>
+                  <span>Android 8.0+ / iOS 14+ / Web</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#A91D3A]" />
-                  <span><strong>iOS:</strong> iOS 14.0 or higher</span>
+                <li className="flex items-center justify-between border-b border-[#1E3A22]/10 pb-2">
+                  <span className="font-bold">RAM Memory</span>
+                  <span>2 GB RAM</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#A91D3A]" />
-                  <span><strong>Web:</strong> Chrome, Firefox, Safari, Edge (v100+)</span>
+                <li className="flex items-center justify-between border-b border-[#1E3A22]/10 pb-2">
+                  <span className="font-bold">Storage Space</span>
+                  <span>150 MB free space</span>
+                </li>
+                <li className="flex items-center justify-between">
+                  <span className="font-bold">Microphone</span>
+                  <span>Required for Pronunciation Lab</span>
                 </li>
               </ul>
             </div>
 
-            {/* Hardware & Storage */}
-            <div className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] flex items-center justify-center text-[#1E3A22] mb-6 shadow-md">
-                <Cpu className="w-6 h-6" />
+            {/* Recommended Specs Card */}
+            <div className="bg-[#FFFDF8] p-8 rounded-3xl border-2 border-[#FFC200] shadow-md space-y-6 relative">
+              <span className="absolute top-6 right-6 text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-md bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] text-[#1E3A22]">
+                Recommended
+              </span>
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] text-[#1E3A22] flex items-center justify-center font-bold shadow-sm">
+                  <Zap className="w-6 h-6" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold text-[#1E3A22]">Optimal Performance</h3>
+                  <p className="text-xs text-[#1E3A22]/70">For smooth PvP Duels & cloud sync</p>
+                </div>
               </div>
-              <h3 className="text-xl font-bold text-[#1E3A22] mb-4">Hardware & Storage</h3>
-              <ul className="space-y-3 text-sm text-[#1E3A22]/80">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#2E5A36]" />
-                  <span><strong>RAM:</strong> Minimum 2 GB (4 GB recommended)</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#2E5A36]" />
-                  <span><strong>Storage:</strong> 150 MB available internal space</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#2E5A36]" />
-                  <span><strong>Microphone:</strong> Required for Pronunciation Lab</span>
-                </li>
-              </ul>
-            </div>
 
-            {/* Connectivity */}
-            <div className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm">
-              <div className="w-12 h-12 rounded-2xl bg-[#A91D3A] flex items-center justify-center text-[#FFD54F] mb-6 shadow-md">
-                <Globe className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-bold text-[#1E3A22] mb-4">Connectivity</h3>
-              <ul className="space-y-3 text-sm text-[#1E3A22]/80">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#FFA000]" />
-                  <span><strong>Offline:</strong> 100% functional offline for lessons & ML</span>
+              <ul className="space-y-3 text-sm text-[#1E3A22]/80 pt-2">
+                <li className="flex items-center justify-between border-b border-[#1E3A22]/10 pb-2">
+                  <span className="font-bold">Supported OS</span>
+                  <span>Android 12+ / iOS 16+ / Modern Web</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#FFA000]" />
-                  <span><strong>Cloud Sync:</strong> Wi-Fi or 3G/4G/5G for sync & PvP</span>
+                <li className="flex items-center justify-between border-b border-[#1E3A22]/10 pb-2">
+                  <span className="font-bold">RAM Memory</span>
+                  <span>4 GB RAM or higher</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#FFA000]" />
-                  <span><strong>Database:</strong> SQLite local cache & Firestore</span>
+                <li className="flex items-center justify-between border-b border-[#1E3A22]/10 pb-2">
+                  <span className="font-bold">Storage Space</span>
+                  <span>300 MB for offline audio cache</span>
+                </li>
+                <li className="flex items-center justify-between">
+                  <span className="font-bold">Connectivity</span>
+                  <span>Wi-Fi / 4G for Cloud & PvP</span>
                 </li>
               </ul>
             </div>
@@ -966,7 +986,7 @@ export default function App() {
         </div>
       </section>
 
-      {/* 8. DOWNLOAD & INSTALLATION SECTION (#download) */}
+      {/* 8. DOWNLOAD & INSTALLATION SECTION WITH QR CODE PREVIEW */}
       <section id="download" className="py-20 bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] text-[#FEF8ED] relative overflow-hidden">
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#FFC200_1px,transparent_1px)] [background-size:16px_16px]"></div>
         
@@ -984,8 +1004,8 @@ export default function App() {
             </p>
           </div>
 
-          {/* Version Box & Download Card */}
-          <div className="max-w-2xl mx-auto bg-[#FFFDF8] text-[#1E3A22] p-8 sm:p-12 rounded-3xl shadow-2xl border-4 border-[#FFC200] mb-16">
+          {/* Version Box & Download Card with QR Code */}
+          <div className="max-w-3xl mx-auto bg-[#FFFDF8] text-[#1E3A22] p-8 sm:p-12 rounded-3xl shadow-2xl border-4 border-[#FFC200] mb-16">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-6 pb-8 border-b border-[#1E3A22]/10">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-[#A91D3A]">Android Stable Release</span>
@@ -997,31 +1017,49 @@ export default function App() {
               </div>
             </div>
 
-            <div className="py-8 text-center space-y-6">
-              <button
-                onClick={startDownload}
-                disabled={isDownloading}
-                className="w-full sm:w-auto bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] hover:brightness-105 text-[#1E3A22] font-black px-10 py-5 rounded-2xl shadow-xl hover:shadow-2xl transition-all text-lg flex items-center justify-center gap-3 mx-auto transform hover:-translate-y-1"
-              >
-                <Download className="w-6 h-6" />
-                <span>{isDownloading ? `Downloading (${downloadProgress}%)...` : 'Download Lumad Lingua APK'}</span>
-              </button>
+            <div className="py-8 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+              
+              {/* Left Download Action */}
+              <div className="md:col-span-8 text-center md:text-left space-y-6">
+                <button
+                  onClick={startDownload}
+                  disabled={isDownloading}
+                  className="w-full bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] hover:brightness-105 text-[#1E3A22] font-black px-8 py-5 rounded-2xl shadow-xl hover:shadow-2xl transition-all text-lg flex items-center justify-center gap-3 transform hover:-translate-y-1"
+                >
+                  <Download className="w-6 h-6" />
+                  <span>{isDownloading ? `Downloading (${downloadProgress}%)...` : 'Download Lumad Lingua APK'}</span>
+                </button>
 
-              {isDownloading && (
-                <div className="w-full bg-[#1E3A22]/10 rounded-full h-3 overflow-hidden">
-                  <div style={{ width: `${downloadProgress}%` }} className="bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] h-full transition-all duration-300"></div>
-                </div>
-              )}
+                {isDownloading && (
+                  <div className="w-full bg-[#1E3A22]/10 rounded-full h-3 overflow-hidden">
+                    <div style={{ width: `${downloadProgress}%` }} className="bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] h-full transition-all duration-300"></div>
+                  </div>
+                )}
 
-              {downloadProgress === 100 && (
-                <div className="text-xs font-bold text-[#1E3A22] bg-[#FFD54F]/30 p-3 rounded-xl animate-in fade-in">
-                  Download complete! Check your Downloads folder to install.
+                {downloadProgress === 100 && (
+                  <div className="text-xs font-bold text-[#1E3A22] bg-[#FFD54F]/30 p-3 rounded-xl animate-in fade-in text-center">
+                    Download complete! Check your Downloads folder to install.
+                  </div>
+                )}
+
+                <p className="text-xs text-[#1E3A22]/70">
+                  By downloading, you agree to support indigenous language preservation and open educational use under MIT standards.
+                </p>
+              </div>
+
+              {/* Right QR Code Preview */}
+              <div className="md:col-span-4 flex flex-col items-center justify-center bg-[#FEF8ED] p-6 rounded-2xl border border-[#1E3A22]/10 text-center">
+                <div className="w-28 h-28 bg-[#FFFDF8] border-2 border-[#1E3A22] rounded-xl flex items-center justify-center mb-3 shadow-inner">
+                  <QrCode className="w-20 h-20 text-[#1E3A22]" />
                 </div>
-              )}
+                <span className="text-xs font-black text-[#1E3A22]">Scan to Download</span>
+                <span className="text-[10px] text-[#1E3A22]/70 mt-0.5">Point phone camera to install on Android</span>
+              </div>
+
             </div>
 
             {/* Step-by-Step Installation Guide */}
-            <div className="space-y-4 pt-4 border-t border-[#1E3A22]/10">
+            <div className="space-y-4 pt-6 border-t border-[#1E3A22]/10">
               <h4 className="font-extrabold text-[#1E3A22] text-sm uppercase tracking-wider">
                 Step-by-Step Installation Guide:
               </h4>
@@ -1158,11 +1196,11 @@ export default function App() {
               Meet the Development Team
             </h2>
             <p className="text-[#1E3A22]/80 text-base sm:text-lg">
-              Built with passion for Lumad cultural preservation at Davao de Oro State College / Mindanao Heritage Institute.
+              Built with passion for Lumad cultural preservation and Mansaka language revitalization.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             
             {/* Team Member 1 */}
             <div className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm text-center space-y-4">
@@ -1202,13 +1240,6 @@ export default function App() {
 
           </div>
 
-          {/* Affiliation Banner */}
-          <div className="bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] text-[#FEF8ED] p-8 rounded-3xl shadow-xl text-center space-y-2 border-2 border-[#FFC200]">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#FFD54F]">Institutional Affiliation</span>
-            <h4 className="text-xl font-black">Davao de Oro State College / Mindanao Heritage Institute</h4>
-            <p className="text-xs text-[#FEF8ED]/70">College of Computing & Information Technology • Department of Computer Science</p>
-          </div>
-
         </div>
       </section>
 
@@ -1221,8 +1252,12 @@ export default function App() {
             {/* Branding Column */}
             <div className="md:col-span-5 space-y-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] flex items-center justify-center text-[#1E3A22] shadow-md">
-                  <Leaf className="w-5 h-5" />
+                <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] border border-[#FFD54F]/30 flex items-center justify-center shadow-md overflow-hidden p-1.5">
+                  <img
+                    src="/assets/aistudio/logo_2_64ed2115.png"
+                    alt="Lumad Lingua Logo"
+                    className="w-full h-full object-contain filter drop-shadow"
+                  />
                 </div>
                 <span className="text-xl font-black text-[#FEF8ED]">
                   Lumad<span className="text-[#FFD54F]"> Lingua</span>
@@ -1270,9 +1305,8 @@ export default function App() {
           </div>
 
           {/* Copyright */}
-          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-[#FEF8ED]/60 gap-4">
+          <div className="pt-8 flex items-center justify-center text-center text-xs text-[#FEF8ED]/60">
             <p>© 2026 Lumad Lingua. All Rights Reserved. Built for Lumad Cultural Preservation.</p>
-            <p>Davao de Oro State College • Mindanao Heritage Institute</p>
           </div>
 
         </div>
