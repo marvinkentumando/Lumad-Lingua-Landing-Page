@@ -3,113 +3,134 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
-  Leaf,
+  motion,
+  AnimatePresence,
+  MotionConfig,
+  useScroll,
+  useSpring,
+} from 'motion/react';
+import LegalPages, { LegalPageType } from './components/LegalPages';
+import ShowcaseMotionGraphic from './components/ShowcaseMotionGraphic';
+import DemoWalkthroughMotion from './components/DemoWalkthroughMotion';
+import {
   Download,
   Play,
   BookOpen,
   Mic,
-  Shield,
   Award,
   Users,
   Smartphone,
   CheckCircle2,
-  ChevronRight,
+  ChevronDown,
   Menu,
   X,
   Sparkles,
-  Volume2,
-  Search,
-  Bookmark,
   Swords,
   ShoppingBag,
   School,
   FileText,
-  HelpCircle,
-  ExternalLink,
   Github,
   Mail,
-  ArrowRight,
-  Star,
-  Activity,
   Zap,
-  Globe,
-  Lock,
   Cpu,
-  RefreshCw,
-  Info,
-  Check,
   AlertCircle,
   QrCode
 } from 'lucide-react';
+
+const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
 
 export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeScreenshotTab, setActiveScreenshotTab] = useState(0);
   const [demoModalOpen, setDemoModalOpen] = useState(false);
-  const [downloadModalOpen, setDownloadModalOpen] = useState(false);
   const [manualModalOpen, setManualModalOpen] = useState(false);
+  const [manualDownloaded, setManualDownloaded] = useState(false);
   const [downloadProgress, setDownloadProgress] = useState(0);
   const [isDownloading, setIsDownloading] = useState(false);
-  
-  // Interactive Dictionary Demo State
-  const [dictSearch, setDictSearch] = useState('');
-  const [dictCategory, setDictCategory] = useState('All');
-  const [audioSpeed, setAudioSpeed] = useState('1.0x');
-  const [playingWord, setPlayingWord] = useState<string | null>(null);
-  const [bookmarks, setBookmarks] = useState<string[]>(['In-ay', 'Salamat']);
-
-  // Interactive PvP Duel State
-  const [duelState, setDuelState] = useState<'idle' | 'searching' | 'battling' | 'victory'>('idle');
-  const [duelTimer, setDuelTimer] = useState(20);
-  const duelTimerRef = useRef<any>(null);
-
-  // Interactive Pronunciation Lab State
-  const [isRecording, setIsRecording] = useState(false);
-  const [recordScore, setRecordScore] = useState<number | null>(null);
-
   // FAQ Accordion State
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const { scrollYProgress } = useScroll();
+  const scrollScaleX = useSpring(scrollYProgress, {
+    stiffness: 240,
+    damping: 32,
+    restDelta: 0.001,
+  });
+  // Legal Page View State ('privacy' | 'terms' | null)
+  const [activeLegalPage, setActiveLegalPage] = useState<LegalPageType | null>(() => {
+    const hash = window.location.hash;
+    const path = window.location.pathname;
+    if (hash === '#/privacy-policy' || path === '/privacy-policy') return 'privacy';
+    if (hash === '#/terms-of-service' || path === '/terms-of-service') return 'terms';
+    return null;
+  });
 
-  // Vocabulary dataset
-  const dictionaryItems = [
-    { word: 'In-ay', english: 'Mother', category: 'Noun', phonetic: '/in.ˈaj/', audio: 'in_ay.mp3', desc: 'Term of deep respect and affection for mother.' },
-    { word: 'Buntag', english: 'Morning', category: 'Noun', phonetic: '/bun.ˈtaɡ/', audio: 'buntag.mp3', desc: 'The early part of the day before noon.' },
-    { word: 'Salig', english: 'Trust / Confidence', category: 'Verb', phonetic: '/sa.ˈliɡ/', audio: 'salig.mp3', desc: 'Belief in the reliability, truth, or ability of someone.' },
-    { word: 'Paratina', english: 'Silver / Bright', category: 'Adjective', phonetic: '/pa.ra.ti.ˈna/', audio: 'paratina.mp3', desc: 'Traditional glistening silver ornaments worn during festivals.' },
-    { word: 'Dagmay', english: 'Woven Abaca Cloth', category: 'Noun', phonetic: '/daɡ.ˈmaj/', audio: 'dagmay.mp3', desc: 'Sacred hand-woven abaca textile with intricate tribal geometry.' },
-    { word: 'Tabang', english: 'Help / Assistance', category: 'Verb', phonetic: '/ta.ˈbaŋ/', audio: 'tabang.mp3', desc: 'Communal spirit of mutual aid and volunteerism (Bayanihan equivalent).' },
-  ];
+  useEffect(() => {
+    const handleHashChange = () => {
+      const hash = window.location.hash;
+      if (hash === '#/privacy-policy') {
+        setActiveLegalPage('privacy');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (hash === '#/terms-of-service') {
+        setActiveLegalPage('terms');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        setActiveLegalPage(null);
+      }
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
 
-  // Screenshots data
+  const openLegalPage = (page: LegalPageType) => {
+    setActiveLegalPage(page);
+    setMobileMenuOpen(false);
+    window.location.hash = page === 'privacy' ? '#/privacy-policy' : '#/terms-of-service';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const navigateHome = (sectionId?: string) => {
+    setActiveLegalPage(null);
+    setMobileMenuOpen(false);
+    if (sectionId) {
+      window.location.hash = sectionId;
+      setTimeout(() => {
+        const target = document.querySelector(sectionId);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 50);
+    } else {
+      window.history.replaceState(null, '', window.location.pathname);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  // Module showcase data
   const screenshots = [
     {
       title: 'Serpentine Curriculum Map',
       category: 'Learning Path',
       desc: 'Winding 3D stage checkpoints, lesson stars, and unit reward chests designed for immersive progression.',
-      image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80',
       tag: 'Interactive Map'
     },
     {
       title: 'On-Device ML Pronunciation Lab',
       category: 'Acoustic Lab',
       desc: '16-bit PCM signal processing, DTW time warping, HMM Viterbi scoring, and dual pitch contour graphs.',
-      image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80',
       tag: '100% Offline AI'
     },
     {
       title: 'Streak & Ancestral Shop',
       category: 'Gamification',
       desc: 'Protect practice streaks with Streak Freezes, 2X XP boosters, and unlock Paratina Silver avatar frames.',
-      image: 'https://images.unsplash.com/photo-1614680376593-902f749f7ffc?auto=format&fit=crop&w=800&q=80',
       tag: 'Rewards & Cosmetics'
     },
     {
       title: 'Mansaka Dictionary & Bookmarks',
       category: 'Dictionary',
       desc: 'Offline vocabulary archive with category filters, slow-motion audio playback (1.0x, 0.75x, 0.5x), and persistent study bookmarks.',
-      image: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=800&q=80',
       tag: 'Offline Lexicon'
     }
   ];
@@ -130,64 +151,40 @@ export default function App() {
     }, 400);
   };
 
-  // Handle PvP Duel matchmaking
-  const startDuelMatchmaking = () => {
-    setDuelState('searching');
-    setDuelTimer(20);
-    if (duelTimerRef.current) clearInterval(duelTimerRef.current);
-    
-    duelTimerRef.current = setInterval(() => {
-      setDuelTimer((prev) => {
-        if (prev <= 1) {
-          clearInterval(duelTimerRef.current);
-          setDuelState('battling');
-          setTimeout(() => setDuelState('victory'), 3000);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-  };
-
-  const cancelDuel = () => {
-    if (duelTimerRef.current) clearInterval(duelTimerRef.current);
-    setDuelState('idle');
-  };
-
-  // Handle pronunciation recording simulation
-  const recordPronunciation = () => {
-    setIsRecording(true);
-    setRecordScore(null);
-    setTimeout(() => {
-      setIsRecording(false);
-      setRecordScore(Math.floor(Math.random() * (98 - 85 + 1)) + 85);
-    }, 2500);
-  };
-
-  const toggleBookmark = (word: string) => {
-    if (bookmarks.includes(word)) {
-      setBookmarks(bookmarks.filter(b => b !== word));
-    } else {
-      setBookmarks([...bookmarks, word]);
-    }
-  };
-
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-[#FEF8ED] text-[#1E3A22] font-['Nunito',sans-serif]">
       
       {/* 1. HEADER & NAVIGATION */}
       <header className="sticky top-0 z-50 bg-[#FFFDF8]/90 backdrop-blur-md border-b border-[#1E3A22]/10 shadow-xs">
+        <motion.div
+          aria-hidden="true"
+          style={{ scaleX: scrollScaleX }}
+          className="h-[3px] w-full bg-gradient-to-r from-[#2E5A36] via-[#FFC200] to-[#A91D3A] origin-left"
+        />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
           
           {/* Logo */}
-          <a href="#" className="flex items-center gap-3 group">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] border border-[#FFD54F]/30 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform overflow-hidden p-1.5">
+          <a
+            href="#"
+            onClick={(e) => {
+              e.preventDefault();
+              navigateHome();
+            }}
+            className="flex items-center gap-3 group"
+          >
+            <motion.div
+              whileHover={{ scale: 1.06, rotate: -2 }}
+              whileTap={{ scale: 0.96 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+              className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] border border-[#FFD54F]/30 flex items-center justify-center shadow-md overflow-hidden p-1.5"
+            >
               <img
                 src="/assets/aistudio/logo_2_64ed2115.png"
                 alt="Lumad Lingua Logo"
                 className="w-full h-full object-contain filter drop-shadow"
               />
-            </div>
+            </motion.div>
             <div>
               <span className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#1E3A22]">
                 Lumad<span className="text-[#A91D3A]"> Lingua</span>
@@ -200,100 +197,145 @@ export default function App() {
 
           {/* Desktop Nav Links */}
           <nav className="hidden lg:flex items-center gap-8 font-semibold text-sm text-[#1E3A22]">
-            <a href="#about" className="hover:text-[#A91D3A] transition-colors">About</a>
-            <a href="#features" className="hover:text-[#A91D3A] transition-colors">Features</a>
-            <a href="#screenshots" className="hover:text-[#A91D3A] transition-colors">Screenshots</a>
-            <a href="#demo" className="hover:text-[#A91D3A] transition-colors">Demo</a>
-            <a href="#requirements" className="hover:text-[#A91D3A] transition-colors">Requirements</a>
-            <a href="#manual" className="hover:text-[#A91D3A] transition-colors">Manual</a>
-            <a href="#team" className="hover:text-[#A91D3A] transition-colors">Team</a>
+            <a href="#about" onClick={(e) => { if (activeLegalPage) { e.preventDefault(); navigateHome('#about'); } }} className="hover:text-[#A91D3A] transition-colors">About</a>
+            <a href="#features" onClick={(e) => { if (activeLegalPage) { e.preventDefault(); navigateHome('#features'); } }} className="hover:text-[#A91D3A] transition-colors">Features</a>
+            <a href="#screenshots" onClick={(e) => { if (activeLegalPage) { e.preventDefault(); navigateHome('#screenshots'); } }} className="hover:text-[#A91D3A] transition-colors">Screenshots</a>
+            <a href="#demo" onClick={(e) => { if (activeLegalPage) { e.preventDefault(); navigateHome('#demo'); } }} className="hover:text-[#A91D3A] transition-colors">Demo</a>
+            <a href="#requirements" onClick={(e) => { if (activeLegalPage) { e.preventDefault(); navigateHome('#requirements'); } }} className="hover:text-[#A91D3A] transition-colors">Requirements</a>
+            <a href="#manual" onClick={(e) => { if (activeLegalPage) { e.preventDefault(); navigateHome('#manual'); } }} className="hover:text-[#A91D3A] transition-colors">Manual</a>
+            <a href="#team" onClick={(e) => { if (activeLegalPage) { e.preventDefault(); navigateHome('#team'); } }} className="hover:text-[#A91D3A] transition-colors">Team</a>
           </nav>
 
           {/* CTA Download Button */}
           <div className="hidden sm:flex items-center gap-4">
-            <a
+            <motion.a
               href="#download"
-              className="bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] hover:brightness-105 text-[#1E3A22] font-bold px-5 py-3 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center gap-2 transform hover:-translate-y-0.5"
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.96 }}
+              transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+              onClick={(e) => { if (activeLegalPage) { e.preventDefault(); navigateHome('#download'); } }}
+              className="bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] hover:brightness-105 text-[#1E3A22] font-bold px-5 py-3 rounded-xl shadow-md hover:shadow-lg transition-shadow flex items-center gap-2"
             >
               <Download className="w-4 h-4" />
               <span>Download APK</span>
-            </a>
+            </motion.a>
           </div>
 
           {/* Mobile Menu Button */}
-          <button
+          <motion.button
+            whileTap={{ scale: 0.92 }}
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 rounded-xl text-[#1E3A22] hover:bg-[#1E3A22]/5 transition-colors"
+            className="lg:hidden p-2 rounded-xl text-[#1E3A22] hover:bg-[#1E3A22]/5 transition-colors cursor-pointer"
             aria-label="Toggle Menu"
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
+          </motion.button>
         </div>
 
         {/* Mobile Dropdown Menu */}
-        {mobileMenuOpen && (
-          <div className="lg:hidden absolute top-20 left-0 w-full bg-[#FFFDF8] border-b border-[#1E3A22]/10 shadow-xl py-6 px-6 flex flex-col gap-4 animate-in slide-in-from-top-2">
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+              className="lg:hidden absolute top-full left-0 w-full bg-[#FFFDF8] border-b border-[#1E3A22]/10 shadow-xl py-6 px-6 flex flex-col gap-4"
+            >
             <a
               href="#about"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={(e) => {
+                if (activeLegalPage) { e.preventDefault(); navigateHome('#about'); }
+                else setMobileMenuOpen(false);
+              }}
               className="text-lg font-bold text-[#1E3A22] hover:text-[#A91D3A]"
             >
               About
             </a>
             <a
               href="#features"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={(e) => {
+                if (activeLegalPage) { e.preventDefault(); navigateHome('#features'); }
+                else setMobileMenuOpen(false);
+              }}
               className="text-lg font-bold text-[#1E3A22] hover:text-[#A91D3A]"
             >
               Features
             </a>
             <a
               href="#screenshots"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={(e) => {
+                if (activeLegalPage) { e.preventDefault(); navigateHome('#screenshots'); }
+                else setMobileMenuOpen(false);
+              }}
               className="text-lg font-bold text-[#1E3A22] hover:text-[#A91D3A]"
             >
               Screenshots
             </a>
             <a
               href="#demo"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={(e) => {
+                if (activeLegalPage) { e.preventDefault(); navigateHome('#demo'); }
+                else setMobileMenuOpen(false);
+              }}
               className="text-lg font-bold text-[#1E3A22] hover:text-[#A91D3A]"
             >
               Demo
             </a>
             <a
               href="#requirements"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={(e) => {
+                if (activeLegalPage) { e.preventDefault(); navigateHome('#requirements'); }
+                else setMobileMenuOpen(false);
+              }}
               className="text-lg font-bold text-[#1E3A22] hover:text-[#A91D3A]"
             >
               Requirements
             </a>
             <a
               href="#manual"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={(e) => {
+                if (activeLegalPage) { e.preventDefault(); navigateHome('#manual'); }
+                else setMobileMenuOpen(false);
+              }}
               className="text-lg font-bold text-[#1E3A22] hover:text-[#A91D3A]"
             >
               Manual
             </a>
             <a
               href="#team"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={(e) => {
+                if (activeLegalPage) { e.preventDefault(); navigateHome('#team'); }
+                else setMobileMenuOpen(false);
+              }}
               className="text-lg font-bold text-[#1E3A22] hover:text-[#A91D3A]"
             >
               Team
             </a>
             <a
               href="#download"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={(e) => {
+                if (activeLegalPage) { e.preventDefault(); navigateHome('#download'); }
+                else setMobileMenuOpen(false);
+              }}
               className="mt-2 bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] text-[#1E3A22] font-bold py-3 rounded-xl text-center shadow-md flex items-center justify-center gap-2"
             >
               <Download className="w-5 h-5" />
               <span>Download APK v1.0.0</span>
             </a>
-          </div>
-        )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
 
+      {activeLegalPage ? (
+        <LegalPages
+          activePage={activeLegalPage}
+          onSwitchPage={openLegalPage}
+          onBackHome={() => navigateHome()}
+        />
+      ) : (
+        <>
       {/* 2. HERO SECTION */}
       <section className="relative overflow-hidden pt-12 pb-20 lg:pt-20 lg:pb-32 bg-gradient-to-b from-[#FEF8ED] to-[#FFFDF8]">
         <div className="absolute top-0 right-0 -z-10 w-96 h-96 bg-[#FFC200]/10 rounded-full blur-3xl pointer-events-none"></div>
@@ -303,36 +345,62 @@ export default function App() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
             
             {/* Left Content (Tightened & Punchy) */}
-            <div className="lg:col-span-7 order-2 lg:order-1 space-y-6 text-center lg:text-left">
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-[#1E3A22] leading-snug sm:leading-[60px]">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+              className="lg:col-span-7 order-2 lg:order-1 space-y-6 text-center lg:text-left"
+            >
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-[#1E3A22] leading-snug sm:leading-[60px] [text-wrap:balance]">
                 Preserving the <span className="text-[#A91D3A] underline decoration-[#FFC200] decoration-wavy decoration-2">Mansaka Language</span> Through Play
               </h1>
 
-              <p className="text-lg sm:text-xl text-[#1E3A22]/80 font-medium max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+              <motion.p
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: 0.08, ease: EASE_OUT_EXPO }}
+                className="text-lg sm:text-xl text-[#1E3A22]/80 font-medium max-w-2xl mx-auto lg:mx-0 leading-relaxed"
+              >
                 An interactive mobile app featuring offline speech scoring, gamified learning paths, and real-time PvP duels dedicated to protecting indigenous Lumad heritage.
-              </p>
+              </motion.p>
 
               {/* Action Buttons */}
-              <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4">
-                <a
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: 0.16, ease: EASE_OUT_EXPO }}
+                className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4"
+              >
+                <motion.a
                   href="#download"
-                  className="w-full sm:w-auto bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] hover:brightness-105 text-[#1E3A22] font-extrabold px-8 py-4 rounded-2xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-3 text-lg transform hover:-translate-y-1"
+                  whileHover={{ y: -3 }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                  className="w-full sm:w-auto bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] hover:brightness-105 text-[#1E3A22] font-extrabold px-8 py-4 rounded-2xl shadow-lg hover:shadow-xl transition-shadow flex items-center justify-center gap-3 text-lg"
                 >
                   <Download className="w-5 h-5" />
                   <span>Download APK v1.0.0</span>
-                </a>
+                </motion.a>
 
-                <button
+                <motion.button
+                  whileHover={{ y: -3 }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
                   onClick={() => setDemoModalOpen(true)}
-                  className="w-full sm:w-auto bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] hover:brightness-110 text-[#FEF8ED] font-extrabold px-8 py-4 rounded-2xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-3 text-lg"
+                  className="w-full sm:w-auto bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] hover:brightness-110 text-[#FEF8ED] font-extrabold px-8 py-4 rounded-2xl shadow-md hover:shadow-lg transition-shadow flex items-center justify-center gap-3 text-lg cursor-pointer"
                 >
                   <Play className="w-5 h-5 fill-current text-[#FFD54F]" />
                   <span>Watch Demo</span>
-                </button>
-              </div>
+                </motion.button>
+              </motion.div>
 
               {/* Trust badges */}
-              <div className="pt-6 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs font-bold text-[#1E3A22]/70">
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.45, delay: 0.24 }}
+                className="pt-6 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs font-bold text-[#1E3A22]/70"
+              >
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#2E5A36]" />
                   <span>Android 8.0+ Compatible</span>
@@ -341,11 +409,16 @@ export default function App() {
                   <CheckCircle2 className="w-4 h-4 text-[#2E5A36]" />
                   <span>100% Offline Functional</span>
                 </div>
-              </div>
-            </div>
+              </motion.div>
+            </motion.div>
 
             {/* Right Transparent Waving GIF */}
-            <div className="lg:col-span-5 order-1 lg:order-2 flex justify-center">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.55, delay: 0.1, ease: EASE_OUT_EXPO }}
+              className="lg:col-span-5 order-1 lg:order-2 flex justify-center"
+            >
               <div className="relative w-full max-w-xl flex items-center justify-center animate-float">
                 <div className="absolute w-[420px] h-[420px] bg-gradient-to-tr from-[#FFC200]/30 to-[#2E5A36]/30 rounded-full blur-3xl pointer-events-none"></div>
                 <img
@@ -354,7 +427,7 @@ export default function App() {
                   className="relative z-10 w-full max-w-[480px] h-auto object-contain drop-shadow-2xl"
                 />
               </div>
-            </div>
+            </motion.div>
 
           </div>
         </div>
@@ -364,21 +437,34 @@ export default function App() {
       <section id="about" className="py-20 bg-[#FFFDF8] border-t border-b border-[#1E3A22]/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+            className="text-center max-w-3xl mx-auto space-y-4 mb-16"
+          >
             <span className="text-xs font-extrabold uppercase tracking-widest text-[#A91D3A] bg-[#A91D3A]/10 px-3 py-1 rounded-full">
               Mission & Vision
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-[#1E3A22]">
+            <h2 className="text-3xl sm:text-4xl font-black text-[#1E3A22] [text-wrap:balance]">
               Bridging Modern Technology with Indigenous Heritage
             </h2>
             <p className="text-[#1E3A22]/80 text-base sm:text-lg">
               Lumad Lingua bridges modern educational gamification with digital humanities to save endangered indigenous Philippine languages—starting with the Mansaka language of Davao de Oro.
             </p>
-          </div>
+          </motion.div>
 
           {/* Core Objectives Bullet Points */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
-            <div className="bg-[#FEF8ED] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm hover:shadow-md transition-shadow">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              whileHover={{ y: -4 }}
+              transition={{ duration: 0.4, delay: 0, ease: EASE_OUT_EXPO }}
+              className="bg-[#FEF8ED] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm hover:shadow-md transition-shadow"
+            >
               <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] flex items-center justify-center text-[#FFD54F] mb-6 shadow-md">
                 <BookOpen className="w-7 h-7" />
               </div>
@@ -386,9 +472,16 @@ export default function App() {
               <p className="text-[#1E3A22]/70 text-sm leading-relaxed">
                 Archiving authentic Mansaka vocabulary, native audio pronunciations, and oral traditions curated directly with tribal elders.
               </p>
-            </div>
+            </motion.div>
 
-            <div className="bg-[#FEF8ED] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm hover:shadow-md transition-shadow">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              whileHover={{ y: -4 }}
+              transition={{ duration: 0.4, delay: 0.08, ease: EASE_OUT_EXPO }}
+              className="bg-[#FEF8ED] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm hover:shadow-md transition-shadow"
+            >
               <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] flex items-center justify-center text-[#1E3A22] mb-6 shadow-md">
                 <Sparkles className="w-7 h-7" />
               </div>
@@ -396,9 +489,16 @@ export default function App() {
               <p className="text-[#1E3A22]/70 text-sm leading-relaxed">
                 Providing an engaging, gamified curriculum designed to captivate young learners and heritage speakers alike.
               </p>
-            </div>
+            </motion.div>
 
-            <div className="bg-[#FEF8ED] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm hover:shadow-md transition-shadow">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              whileHover={{ y: -4 }}
+              transition={{ duration: 0.4, delay: 0.16, ease: EASE_OUT_EXPO }}
+              className="bg-[#FEF8ED] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm hover:shadow-md transition-shadow"
+            >
               <div className="w-14 h-14 rounded-2xl bg-[#A91D3A] flex items-center justify-center text-[#FFD54F] mb-6 shadow-md">
                 <Cpu className="w-7 h-7" />
               </div>
@@ -406,11 +506,17 @@ export default function App() {
               <p className="text-[#1E3A22]/70 text-sm leading-relaxed">
                 Deploying robust on-device speech evaluation for remote mountain communities without reliable internet access.
               </p>
-            </div>
+            </motion.div>
           </div>
 
           {/* Problem Addressed & Beneficiaries */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center bg-[#FEF8ED] p-8 sm:p-12 rounded-3xl border border-[#1E3A22]/10">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center bg-[#FEF8ED] p-8 sm:p-12 rounded-3xl border border-[#1E3A22]/10"
+          >
             <div className="lg:col-span-6 space-y-6">
               <div className="inline-flex items-center gap-2 text-[#A91D3A] font-bold text-xs uppercase tracking-wider">
                 <AlertCircle className="w-4 h-4" />
@@ -426,39 +532,39 @@ export default function App() {
 
             {/* Beneficiaries Grid */}
             <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="bg-[#FFFDF8] p-5 rounded-2xl border border-[#1E3A22]/10 shadow-xs">
+              <motion.div whileHover={{ y: -3 }} transition={{ duration: 0.18 }} className="bg-[#FFFDF8] p-5 rounded-2xl border border-[#1E3A22]/10 shadow-xs">
                 <div className="w-10 h-10 rounded-xl bg-[#2E5A36]/10 text-[#2E5A36] flex items-center justify-center font-bold mb-3">
                   <Users className="w-5 h-5" />
                 </div>
                 <h4 className="font-bold text-[#1E3A22] text-sm">Youth & Students</h4>
                 <p className="text-xs text-[#1E3A22]/70 mt-1">Gamified drills, streak protection, and crystal rewards.</p>
-              </div>
+              </motion.div>
 
-              <div className="bg-[#FFFDF8] p-5 rounded-2xl border border-[#1E3A22]/10 shadow-xs">
+              <motion.div whileHover={{ y: -3 }} transition={{ duration: 0.18 }} className="bg-[#FFFDF8] p-5 rounded-2xl border border-[#1E3A22]/10 shadow-xs">
                 <div className="w-10 h-10 rounded-xl bg-[#2E5A36]/10 text-[#2E5A36] flex items-center justify-center font-bold mb-3">
                   <Award className="w-5 h-5" />
                 </div>
                 <h4 className="font-bold text-[#1E3A22] text-sm">Elders & Speakers</h4>
                 <p className="text-xs text-[#1E3A22]/70 mt-1">Voice preservation custodians and acoustic reference sources.</p>
-              </div>
+              </motion.div>
 
-              <div className="bg-[#FFFDF8] p-5 rounded-2xl border border-[#1E3A22]/10 shadow-xs">
+              <motion.div whileHover={{ y: -3 }} transition={{ duration: 0.18 }} className="bg-[#FFFDF8] p-5 rounded-2xl border border-[#1E3A22]/10 shadow-xs">
                 <div className="w-10 h-10 rounded-xl bg-[#2E5A36]/10 text-[#2E5A36] flex items-center justify-center font-bold mb-3">
                   <School className="w-5 h-5" />
                 </div>
                 <h4 className="font-bold text-[#1E3A22] text-sm">Educators</h4>
                 <p className="text-xs text-[#1E3A22]/70 mt-1">Roster management, student analytics, and class join codes.</p>
-              </div>
+              </motion.div>
 
-              <div className="bg-[#FFFDF8] p-5 rounded-2xl border border-[#1E3A22]/10 shadow-xs">
+              <motion.div whileHover={{ y: -3 }} transition={{ duration: 0.18 }} className="bg-[#FFFDF8] p-5 rounded-2xl border border-[#1E3A22]/10 shadow-xs">
                 <div className="w-10 h-10 rounded-xl bg-[#2E5A36]/10 text-[#2E5A36] flex items-center justify-center font-bold mb-3">
                   <BookOpen className="w-5 h-5" />
                 </div>
                 <h4 className="font-bold text-[#1E3A22] text-sm">Linguists</h4>
                 <p className="text-xs text-[#1E3A22]/70 mt-1">Digital dictionary, sentiment analysis, and audio archives.</p>
-              </div>
+              </motion.div>
             </div>
-          </div>
+          </motion.div>
 
         </div>
       </section>
@@ -467,138 +573,150 @@ export default function App() {
       <section id="features" className="py-20 bg-[#FEF8ED]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+            className="text-center max-w-3xl mx-auto space-y-4 mb-16"
+          >
             <span className="text-xs font-extrabold uppercase tracking-widest text-[#1E3A22] bg-[#1E3A22]/10 px-3 py-1 rounded-full">
               Powerful Capabilities
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-[#1E3A22]">
+            <h2 className="text-3xl sm:text-4xl font-black text-[#1E3A22] [text-wrap:balance]">
               Engineered for Cultural Preservation & Engagement
             </h2>
             <p className="text-[#1E3A22]/80 text-base sm:text-lg">
               Explore the 6 core functional modules built into the Lumad Lingua mobile architecture.
             </p>
-          </div>
+          </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            
-            {/* Feature 1 */}
-            <div className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm hover:shadow-md transition-all group relative">
-              <span className="absolute top-6 right-6 text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-md bg-[#2E5A36]/10 text-[#2E5A36]">
-                Interactive Map
-              </span>
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] flex items-center justify-center text-[#1E3A22] mb-6 shadow-md group-hover:scale-110 transition-transform">
-                <Sparkles className="w-7 h-7" />
-              </div>
-              <h3 className="text-xl font-black text-[#1E3A22] mb-3">Serpentine Curriculum Map</h3>
-              <p className="text-[#1E3A22]/70 text-sm leading-relaxed">
-                Winding 3D tactile stage checkpoints, lesson stars, and unit reward chests designed to keep learners hooked on vocabulary milestones.
-              </p>
-            </div>
-
-            {/* Feature 2 */}
-            <div className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm hover:shadow-md transition-all group relative">
-              <span className="absolute top-6 right-6 text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-md bg-[#A91D3A]/10 text-[#A91D3A]">
-                AI-Powered
-              </span>
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] flex items-center justify-center text-[#FFD54F] mb-6 shadow-md group-hover:scale-110 transition-transform">
-                <Mic className="w-7 h-7" />
-              </div>
-              <h3 className="text-xl font-black text-[#1E3A22] mb-3">On-Device ML Pronunciation Lab</h3>
-              <p className="text-[#1E3A22]/70 text-sm leading-relaxed">
-                16-bit PCM signal processing, Sakoe-Chiba DTW time warping, HMM Viterbi log-likelihood scoring, and dual pitch contour graphs.
-              </p>
-            </div>
-
-            {/* Feature 3 */}
-            <div className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm hover:shadow-md transition-all group relative">
-              <span className="absolute top-6 right-6 text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-md bg-[#2E5A36]/10 text-[#2E5A36]">
-                Offline Ready
-              </span>
-              <div className="w-14 h-14 rounded-2xl bg-[#A91D3A] flex items-center justify-center text-[#FFD54F] mb-6 shadow-md group-hover:scale-110 transition-transform">
-                <BookOpen className="w-7 h-7" />
-              </div>
-              <h3 className="text-xl font-black text-[#1E3A22] mb-3">Mansaka Dictionary & Bookmarks</h3>
-              <p className="text-[#1E3A22]/70 text-sm leading-relaxed">
-                Offline dictionary with category filters, slow-motion audio playback (1.0x, 0.75x, 0.5x), and persistent study bookmarks.
-              </p>
-            </div>
-
-            {/* Feature 4 */}
-            <div className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm hover:shadow-md transition-all group relative">
-              <span className="absolute top-6 right-6 text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-md bg-[#FFD54F]/30 text-[#1E3A22]">
-                Multiplayer
-              </span>
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] flex items-center justify-center text-[#FFD54F] mb-6 shadow-md group-hover:scale-110 transition-transform">
-                <Swords className="w-7 h-7" />
-              </div>
-              <h3 className="text-xl font-black text-[#1E3A22] mb-3">Lingua Duels PvP Arena</h3>
-              <p className="text-[#1E3A22]/70 text-sm leading-relaxed">
-                Real-time Firestore human matchmaking with 20-second fallback AI Bot competition, speed-bonus scoring, and dynamic HP meters.
-              </p>
-            </div>
-
-            {/* Feature 5 */}
-            <div className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm hover:shadow-md transition-all group relative">
-              <span className="absolute top-6 right-6 text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-md bg-[#2E5A36]/10 text-[#2E5A36]">
-                Gamification
-              </span>
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] flex items-center justify-center text-[#1E3A22] mb-6 shadow-md group-hover:scale-110 transition-transform">
-                <ShoppingBag className="w-7 h-7" />
-              </div>
-              <h3 className="text-xl font-black text-[#1E3A22] mb-3">Ancestral Rewards Shop</h3>
-              <p className="text-[#1E3A22]/70 text-sm leading-relaxed">
-                Crystal shop featuring Streak Freezes, XP 2X Boosters, and authentic cultural cosmetics like Paratina Silver & Dagmay Woven frames.
-              </p>
-            </div>
-
-            {/* Feature 6 */}
-            <div className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm hover:shadow-md transition-all group relative">
-              <span className="absolute top-6 right-6 text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-md bg-[#A91D3A]/10 text-[#A91D3A]">
-                Classroom
-              </span>
-              <div className="w-14 h-14 rounded-2xl bg-[#A91D3A] flex items-center justify-center text-[#FFD54F] mb-6 shadow-md group-hover:scale-110 transition-transform">
-                <School className="w-7 h-7" />
-              </div>
-              <h3 className="text-xl font-black text-[#1E3A22] mb-3">Educator Classrooms</h3>
-              <p className="text-[#1E3A22]/70 text-sm leading-relaxed">
-                Class join code enrollment (e.g. MANSAKA101), student roster analytics, performance reports, and classroom announcements.
-              </p>
-            </div>
-
+            {[
+              {
+                badge: 'Interactive Map',
+                badgeClass: 'bg-[#2E5A36]/10 text-[#2E5A36]',
+                iconBg: 'bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] text-[#1E3A22]',
+                icon: Sparkles,
+                title: 'Serpentine Curriculum Map',
+                desc: 'Winding 3D tactile stage checkpoints, lesson stars, and unit reward chests designed to keep learners hooked on vocabulary milestones.',
+              },
+              {
+                badge: 'AI-Powered',
+                badgeClass: 'bg-[#A91D3A]/10 text-[#A91D3A]',
+                iconBg: 'bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] text-[#FFD54F]',
+                icon: Mic,
+                title: 'On-Device ML Pronunciation Lab',
+                desc: '16-bit PCM signal processing, Sakoe-Chiba DTW time warping, HMM Viterbi log-likelihood scoring, and dual pitch contour graphs.',
+              },
+              {
+                badge: 'Offline Ready',
+                badgeClass: 'bg-[#2E5A36]/10 text-[#2E5A36]',
+                iconBg: 'bg-[#A91D3A] text-[#FFD54F]',
+                icon: BookOpen,
+                title: 'Mansaka Dictionary & Bookmarks',
+                desc: 'Offline dictionary with category filters, slow-motion audio playback (1.0x, 0.75x, 0.5x), and persistent study bookmarks.',
+              },
+              {
+                badge: 'Multiplayer',
+                badgeClass: 'bg-[#FFD54F]/30 text-[#1E3A22]',
+                iconBg: 'bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] text-[#FFD54F]',
+                icon: Swords,
+                title: 'Lingua Duels PvP Arena',
+                desc: 'Real-time Firestore human matchmaking with 20-second fallback AI Bot competition, speed-bonus scoring, and dynamic HP meters.',
+              },
+              {
+                badge: 'Gamification',
+                badgeClass: 'bg-[#2E5A36]/10 text-[#2E5A36]',
+                iconBg: 'bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] text-[#1E3A22]',
+                icon: ShoppingBag,
+                title: 'Ancestral Rewards Shop',
+                desc: 'Crystal shop featuring Streak Freezes, XP 2X Boosters, and authentic cultural cosmetics like Paratina Silver & Dagmay Woven frames.',
+              },
+              {
+                badge: 'Classroom',
+                badgeClass: 'bg-[#A91D3A]/10 text-[#A91D3A]',
+                iconBg: 'bg-[#A91D3A] text-[#FFD54F]',
+                icon: School,
+                title: 'Educator Classrooms',
+                desc: 'Class join code enrollment (e.g. MANSAKA101), student roster analytics, performance reports, and classroom announcements.',
+              },
+            ].map((feat, idx) => {
+              const Icon = feat.icon;
+              return (
+                <motion.div
+                  key={feat.title}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  whileHover={{ y: -5 }}
+                  transition={{
+                    duration: 0.38,
+                    delay: (idx % 3) * 0.07,
+                    ease: EASE_OUT_EXPO,
+                  }}
+                  className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm hover:shadow-md transition-shadow group relative"
+                >
+                  <span className={`absolute top-6 right-6 text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-md ${feat.badgeClass}`}>
+                    {feat.badge}
+                  </span>
+                  <div className={`w-14 h-14 rounded-2xl ${feat.iconBg} flex items-center justify-center mb-6 shadow-md group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-200`}>
+                    <Icon className="w-7 h-7" />
+                  </div>
+                  <h3 className="text-xl font-black text-[#1E3A22] mb-3">{feat.title}</h3>
+                  <p className="text-[#1E3A22]/70 text-sm leading-relaxed">
+                    {feat.desc}
+                  </p>
+                </motion.div>
+              );
+            })}
           </div>
 
         </div>
       </section>
 
-      {/* 5. APPLICATION SCREENSHOTS GALLERY */}
+      {/* 5. APPLICATION SCREENSHOTS & INTERACTIVE MODULES */}
       <section id="screenshots" className="py-20 bg-[#FFFDF8] border-t border-b border-[#1E3A22]/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+            className="text-center max-w-3xl mx-auto space-y-4 mb-16"
+          >
             <span className="text-xs font-extrabold uppercase tracking-widest text-[#A91D3A] bg-[#A91D3A]/10 px-3 py-1 rounded-full">
               Visual Showcase
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-[#1E3A22]">
+            <h2 className="text-3xl sm:text-4xl font-black text-[#1E3A22] [text-wrap:balance]">
               Application Screenshots & Modules
             </h2>
             <p className="text-[#1E3A22]/80 text-base sm:text-lg">
-              Take a closer look at the polished Flutter user interface across key operational modules.
+              Take a closer look at the polished Flutter user interface and live motion previews across key operational modules.
             </p>
-          </div>
+          </motion.div>
 
-          {/* Screenshot Tabs */}
+          {/* Screenshot Tabs with Sliding Pill */}
           <div className="flex flex-wrap justify-center gap-3 mb-10">
             {screenshots.map((item, idx) => (
               <button
                 key={idx}
                 onClick={() => setActiveScreenshotTab(idx)}
-                className={`px-5 py-3 rounded-2xl font-extrabold text-sm transition-all shadow-xs ${
+                className={`relative px-5 py-3 rounded-2xl font-extrabold text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   activeScreenshotTab === idx
-                    ? 'bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] text-[#FFD54F] shadow-md scale-105'
+                    ? 'text-[#FFD54F]'
                     : 'bg-[#FEF8ED] text-[#1E3A22] hover:bg-[#1E3A22]/10'
                 }`}
               >
-                {item.category}
+                {activeScreenshotTab === idx && (
+                  <motion.span
+                    layoutId="screenshotActiveTab"
+                    className="absolute inset-0 bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] rounded-2xl shadow-md"
+                    transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                  />
+                )}
+                <span className="relative z-10">{item.category}</span>
               </button>
             ))}
           </div>
@@ -606,39 +724,40 @@ export default function App() {
           {/* Active Screenshot Display Card */}
           <div className="bg-[#FEF8ED] p-8 sm:p-12 rounded-3xl border border-[#1E3A22]/10 shadow-lg grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-6 space-y-6">
-              <div className="inline-block bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] text-[#1E3A22] font-black text-xs px-3 py-1 rounded-full">
-                {screenshots[activeScreenshotTab].tag}
-              </div>
-              <h3 className="text-2xl sm:text-3xl font-black text-[#1E3A22]">
-                {screenshots[activeScreenshotTab].title}
-              </h3>
-              <p className="text-[#1E3A22]/80 text-base leading-relaxed">
-                {screenshots[activeScreenshotTab].desc}
-              </p>
-              <div className="flex items-center gap-4 pt-2 text-xs font-bold text-[#1E3A22]">
-                <div className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#A91D3A]" />
-                  <span>Material 3 Design</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#A91D3A]" />
-                  <span>Fluid Responsive UI</span>
-                </div>
-              </div>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeScreenshotTab}
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: 10 }}
+                  transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+                  className="space-y-5"
+                >
+                  <div className="inline-block bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] text-[#1E3A22] font-black text-xs px-3 py-1 rounded-full">
+                    {screenshots[activeScreenshotTab].tag}
+                  </div>
+                  <h3 className="text-2xl sm:text-3xl font-black text-[#1E3A22]">
+                    {screenshots[activeScreenshotTab].title}
+                  </h3>
+                  <p className="text-[#1E3A22]/80 text-base leading-relaxed">
+                    {screenshots[activeScreenshotTab].desc}
+                  </p>
+                  <div className="flex items-center gap-4 pt-2 text-xs font-bold text-[#1E3A22]">
+                    <div className="flex items-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4 text-[#A91D3A]" />
+                      <span>Material 3 Design</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4 text-[#A91D3A]" />
+                      <span>Fluid Responsive UI</span>
+                    </div>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
             </div>
 
             <div className="lg:col-span-6 flex justify-center">
-              <div className="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-[#2E5A36] max-w-md w-full bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917]">
-                <img
-                  src={screenshots[activeScreenshotTab].image}
-                  alt={screenshots[activeScreenshotTab].title}
-                  className="w-full h-80 sm:h-96 object-cover opacity-90 hover:opacity-100 transition-opacity"
-                />
-                <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-[#142917] to-transparent p-6 text-[#FEF8ED]">
-                  <span className="text-xs font-bold uppercase text-[#FFD54F]">Interactive View</span>
-                  <p className="font-extrabold text-sm">{screenshots[activeScreenshotTab].title}</p>
-                </div>
-              </div>
+              <ShowcaseMotionGraphic activeTab={activeScreenshotTab} />
             </div>
           </div>
 
@@ -649,273 +768,73 @@ export default function App() {
       <section id="demo" className="py-20 bg-[#FEF8ED]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+            className="text-center max-w-3xl mx-auto space-y-4 mb-16"
+          >
             <span className="text-xs font-extrabold uppercase tracking-widest text-[#1E3A22] bg-[#1E3A22]/10 px-3 py-1 rounded-full">
               Video Walkthrough
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-[#1E3A22]">
+            <h2 className="text-3xl sm:text-4xl font-black text-[#1E3A22] [text-wrap:balance]">
               Watch Lumad Lingua in Action
             </h2>
             <p className="text-[#1E3A22]/80 text-base sm:text-lg">
               A comprehensive 2-minute walkthrough covering app launch, lesson navigation, on-device audio scoring, and PvP duels.
             </p>
-          </div>
+          </motion.div>
 
-          <div className="max-w-4xl mx-auto bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] rounded-3xl p-4 sm:p-6 shadow-2xl border-4 border-[#FFC200] relative overflow-hidden group">
-            <div className="relative rounded-2xl overflow-hidden aspect-video bg-black flex items-center justify-center">
-              <img
-                src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80"
-                alt="Demo Video Thumbnail"
-                className="w-full h-full object-cover opacity-70 group-hover:scale-105 transition-transform duration-500"
-              />
-              <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center gap-4">
-                <button
-                  onClick={() => setDemoModalOpen(true)}
-                  className="w-20 h-20 rounded-full bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] text-[#1E3A22] flex items-center justify-center shadow-2xl hover:scale-110 transition-transform"
-                  aria-label="Play Video Walkthrough"
-                >
-                  <Play className="w-8 h-8 fill-current ml-1" />
-                </button>
-                <span className="text-white font-extrabold text-sm sm:text-base tracking-wide bg-black/60 px-4 py-2 rounded-full">
-                  Watch 2-Minute Walkthrough
-                </span>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* INTERACTIVE FEATURE DEMO WIDGETS */}
-      <section className="py-16 bg-[#FFFDF8] border-t border-b border-[#1E3A22]/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="text-center max-w-3xl mx-auto space-y-4 mb-12">
-            <span className="text-xs font-extrabold uppercase tracking-widest text-[#1E3A22] bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] px-3 py-1 rounded-full">
-              Interactive Preview Sandbox
-            </span>
-            <h2 className="text-3xl font-black text-[#1E3A22]">
-              Try Core Modules Right Here
-            </h2>
-            <p className="text-[#1E3A22]/80 text-sm">
-              Test out the Mansaka Dictionary audio player, Pronunciation Lab analyzer, and PvP Duel matchmaking simulator directly on this page.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            
-            {/* Sandbox Widget 1: Dictionary & Audio Player */}
-            <div className="bg-[#FEF8ED] p-6 rounded-3xl border border-[#1E3A22]/10 shadow-sm flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#A91D3A] bg-[#A91D3A]/10 px-2.5 py-1 rounded-md">
-                    Dictionary & Audio
-                  </span>
-                  <span className="text-xs font-bold text-[#1E3A22]/60">Slow-mo 1.0x / 0.75x / 0.5x</span>
-                </div>
-
-                <div className="relative mb-4">
-                  <Search className="absolute left-3 top-3 w-4 h-4 text-[#1E3A22]/50" />
-                  <input
-                    type="text"
-                    placeholder="Search Mansaka words..."
-                    value={dictSearch}
-                    onChange={(e) => setDictSearch(e.target.value)}
-                    className="w-full bg-[#FFFDF8] pl-9 pr-4 py-2.5 rounded-xl border border-[#1E3A22]/20 text-xs text-[#1E3A22] focus:outline-none focus:border-[#1E3A22]"
-                  />
-                </div>
-
-                <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-                  {dictionaryItems
-                    .filter(item => item.word.toLowerCase().includes(dictSearch.toLowerCase()) || item.english.toLowerCase().includes(dictSearch.toLowerCase()))
-                    .map((item, idx) => (
-                      <div key={idx} className="bg-[#FFFDF8] p-3 rounded-xl border border-[#1E3A22]/10 flex items-center justify-between">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <h4 className="font-extrabold text-sm text-[#1E3A22]">{item.word}</h4>
-                            <span className="text-[10px] text-[#A91D3A] font-bold">({item.english})</span>
-                          </div>
-                          <p className="text-[10px] text-[#1E3A22]/70">{item.phonetic} • {item.category}</p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <button
-                            onClick={() => setPlayingWord(item.word)}
-                            className="w-8 h-8 rounded-full bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] text-[#1E3A22] flex items-center justify-center shadow-xs hover:scale-105 transition-transform"
-                            title="Play Native Audio"
-                          >
-                            <Volume2 className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() => toggleBookmark(item.word)}
-                            className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
-                              bookmarks.includes(item.word) ? 'bg-[#A91D3A] text-white' : 'bg-[#1E3A22]/10 text-[#1E3A22]'
-                            }`}
-                            title="Bookmark"
-                          >
-                            <Bookmark className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                </div>
-              </div>
-
-              {playingWord && (
-                <div className="mt-4 bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] text-[#FEF8ED] p-3 rounded-xl text-xs flex items-center justify-between">
-                  <span>Playing audio for <strong>{playingWord}</strong> ({audioSpeed})...</span>
-                  <button onClick={() => setPlayingWord(null)} className="text-[#FFD54F] font-bold">✕</button>
-                </div>
-              )}
-            </div>
-
-            {/* Sandbox Widget 2: Pronunciation Lab Simulator */}
-            <div className="bg-[#FEF8ED] p-6 rounded-3xl border border-[#1E3A22]/10 shadow-sm flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#1E3A22] bg-[#1E3A22]/10 px-2.5 py-1 rounded-md">
-                    Pronunciation Lab
-                  </span>
-                  <span className="text-xs font-bold text-[#1E3A22]/60">16-bit PCM & DTW</span>
-                </div>
-
-                <div className="bg-[#FFFDF8] p-5 rounded-2xl border border-[#1E3A22]/10 text-center space-y-4">
-                  <div className="w-12 h-12 rounded-full bg-[#A91D3A]/10 text-[#A91D3A] flex items-center justify-center mx-auto text-xl font-black">
-                    <Mic className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <h4 className="font-extrabold text-[#1E3A22]">Pronounce: "In-ay" (Mother)</h4>
-                    <p className="text-xs text-[#1E3A22]/70 mt-1">Tap record and speak into your microphone to test on-device acoustic similarity.</p>
-                  </div>
-
-                  <div className="flex items-center justify-center gap-1 h-10 bg-[#FEF8ED] rounded-xl px-4">
-                    {[40, 70, 30, 90, 60, 20, 80, 50, 30, 70, 90, 40, 60].map((h, i) => (
-                      <div
-                        key={i}
-                        style={{ height: isRecording ? `${h}%` : '20%' }}
-                        className={`w-1 rounded-full transition-all duration-300 ${isRecording ? 'bg-[#A91D3A]' : 'bg-[#2E5A36]/30'}`}
-                      ></div>
-                    ))}
-                  </div>
-
-                  {recordScore !== null && (
-                    <div className="bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] text-[#FFD54F] p-3 rounded-xl font-extrabold text-sm animate-in zoom-in-95">
-                      Pronunciation Score: {recordScore}% (Excellent DTW Match!)
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="pt-4">
-                <button
-                  onClick={recordPronunciation}
-                  disabled={isRecording}
-                  className="w-full bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] hover:brightness-110 text-[#FFD54F] font-extrabold py-3 rounded-xl shadow-md flex items-center justify-center gap-2"
-                >
-                  <Mic className={`w-4 h-4 ${isRecording ? 'animate-pulse text-[#A91D3A]' : ''}`} />
-                  <span>{isRecording ? 'Analyzing Audio Bytes...' : 'Record & Test Voice'}</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Sandbox Widget 3: Lingua Duels PvP Arena Simulator */}
-            <div className="bg-[#FEF8ED] p-6 rounded-3xl border border-[#1E3A22]/10 shadow-sm flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#1E3A22] bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] px-2.5 py-1 rounded-md">
-                    Lingua Duels Arena
-                  </span>
-                  <span className="text-xs font-bold text-[#1E3A22]/60">PvP & AI Bot</span>
-                </div>
-
-                <div className="bg-[#FFFDF8] p-5 rounded-2xl border border-[#1E3A22]/10 text-center space-y-4">
-                  {duelState === 'idle' && (
-                    <div className="space-y-3 py-4">
-                      <div className="w-12 h-12 rounded-full bg-[#1E3A22]/10 text-[#1E3A22] flex items-center justify-center mx-auto">
-                        <Swords className="w-6 h-6" />
-                      </div>
-                      <h4 className="font-extrabold text-[#1E3A22]">Enter the Duel Arena</h4>
-                      <p className="text-xs text-[#1E3A22]/70">Battle live players or test your speed against the 20s AI Bot fallback.</p>
-                    </div>
-                  )}
-
-                  {duelState === 'searching' && (
-                    <div className="space-y-3 py-4 animate-in fade-in">
-                      <div className="w-12 h-12 rounded-full border-4 border-[#FFC200] border-t-transparent animate-spin mx-auto"></div>
-                      <h4 className="font-extrabold text-[#1E3A22]">Searching for Opponent... ({duelTimer}s)</h4>
-                      <p className="text-xs text-[#1E3A22]/70">If no player joins in 20s, AI Rival Bot will step in automatically.</p>
-                    </div>
-                  )}
-
-                  {duelState === 'battling' && (
-                    <div className="space-y-3 py-4 animate-in zoom-in-95">
-                      <div className="flex justify-between text-xs font-bold text-[#1E3A22]">
-                        <span>You (HP: 100)</span>
-                        <span>VS</span>
-                        <span>AI Rival (HP: 85)</span>
-                      </div>
-                      <h4 className="font-extrabold text-[#A91D3A]">Translate: "Good Morning (Buntag)"</h4>
-                      <p className="text-xs text-[#1E3A22]/70">Answering fast gives bonus damage points!</p>
-                    </div>
-                  )}
-
-                  {duelState === 'victory' && (
-                    <div className="space-y-3 py-4 animate-in zoom-in-95">
-                      <div className="w-12 h-12 rounded-full bg-[#FFD54F]/20 text-[#1E3A22] flex items-center justify-center mx-auto">
-                        <Award className="w-6 h-6" />
-                      </div>
-                      <h4 className="font-extrabold text-[#1E3A22]">Victory! +50 XP Earned</h4>
-                      <p className="text-xs text-[#1E3A22]/70">You defeated the AI Rival in 14.2 seconds.</p>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="pt-4">
-                {duelState === 'idle' && (
-                  <button
-                    onClick={startDuelMatchmaking}
-                    className="w-full bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] hover:brightness-105 text-[#1E3A22] font-extrabold py-3 rounded-xl shadow-md flex items-center justify-center gap-2"
-                  >
-                    <Swords className="w-4 h-4" />
-                    <span>Start Matchmaking</span>
-                  </button>
-                )}
-                {duelState !== 'idle' && (
-                  <button
-                    onClick={cancelDuel}
-                    className="w-full bg-[#A91D3A] hover:bg-[#901831] text-white font-extrabold py-3 rounded-xl shadow-md"
-                  >
-                    {duelState === 'victory' ? 'Play Again' : 'Cancel Duel'}
-                  </button>
-                )}
-              </div>
-            </div>
-
-          </div>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+            className="max-w-4xl mx-auto bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] rounded-3xl p-4 sm:p-6 shadow-2xl border-4 border-[#FFC200] relative overflow-hidden"
+          >
+            <DemoWalkthroughMotion
+              compact
+              onOpenFullDemo={() => setDemoModalOpen(true)}
+            />
+          </motion.div>
 
         </div>
       </section>
 
       {/* 7. SYSTEM REQUIREMENTS (Side-by-Side Comparison Cards) */}
-      <section id="requirements" className="py-20 bg-[#FEF8ED]">
+      <section id="requirements" className="py-20 bg-[#FEF8ED] border-t border-[#1E3A22]/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+            className="text-center max-w-3xl mx-auto space-y-4 mb-16"
+          >
             <span className="text-xs font-extrabold uppercase tracking-widest text-[#1E3A22] bg-[#1E3A22]/10 px-3 py-1 rounded-full">
               Tech Specifications
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-[#1E3A22]">
+            <h2 className="text-3xl sm:text-4xl font-black text-[#1E3A22] [text-wrap:balance]">
               System Requirements & Compatibility
             </h2>
             <p className="text-[#1E3A22]/80 text-base sm:text-lg">
               Optimized for high performance across Android, iOS, and web browsers with 100% offline capability.
             </p>
-          </div>
+          </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
             
             {/* Minimum Specs Card */}
-            <div className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm space-y-6">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              whileHover={{ y: -3 }}
+              transition={{ duration: 0.4, ease: EASE_OUT_EXPO }}
+              className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm space-y-6"
+            >
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-2xl bg-[#2E5A36]/10 text-[#2E5A36] flex items-center justify-center font-bold">
                   <Smartphone className="w-6 h-6" />
@@ -933,21 +852,28 @@ export default function App() {
                 </li>
                 <li className="flex items-center justify-between border-b border-[#1E3A22]/10 pb-2">
                   <span className="font-bold">RAM Memory</span>
-                  <span>2 GB RAM</span>
+                  <span className="tabular-nums">2 GB RAM</span>
                 </li>
                 <li className="flex items-center justify-between border-b border-[#1E3A22]/10 pb-2">
                   <span className="font-bold">Storage Space</span>
-                  <span>150 MB free space</span>
+                  <span className="tabular-nums">150 MB free space</span>
                 </li>
                 <li className="flex items-center justify-between">
                   <span className="font-bold">Microphone</span>
                   <span>Required for Pronunciation Lab</span>
                 </li>
               </ul>
-            </div>
+            </motion.div>
 
             {/* Recommended Specs Card */}
-            <div className="bg-[#FFFDF8] p-8 rounded-3xl border-2 border-[#FFC200] shadow-md space-y-6 relative">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              whileHover={{ y: -3 }}
+              transition={{ duration: 0.4, delay: 0.08, ease: EASE_OUT_EXPO }}
+              className="bg-[#FFFDF8] p-8 rounded-3xl border-2 border-[#FFC200] shadow-md space-y-6 relative"
+            >
               <span className="absolute top-6 right-6 text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-md bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] text-[#1E3A22]">
                 Recommended
               </span>
@@ -968,18 +894,18 @@ export default function App() {
                 </li>
                 <li className="flex items-center justify-between border-b border-[#1E3A22]/10 pb-2">
                   <span className="font-bold">RAM Memory</span>
-                  <span>4 GB RAM or higher</span>
+                  <span className="tabular-nums">4 GB RAM or higher</span>
                 </li>
                 <li className="flex items-center justify-between border-b border-[#1E3A22]/10 pb-2">
                   <span className="font-bold">Storage Space</span>
-                  <span>300 MB for offline audio cache</span>
+                  <span className="tabular-nums">300 MB for offline audio cache</span>
                 </li>
                 <li className="flex items-center justify-between">
                   <span className="font-bold">Connectivity</span>
                   <span>Wi-Fi / 4G for Cloud & PvP</span>
                 </li>
               </ul>
-            </div>
+            </motion.div>
 
           </div>
 
@@ -1021,26 +947,51 @@ export default function App() {
               
               {/* Left Download Action */}
               <div className="md:col-span-8 text-center md:text-left space-y-6">
-                <button
+                <motion.button
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
                   onClick={startDownload}
                   disabled={isDownloading}
-                  className="w-full bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] hover:brightness-105 text-[#1E3A22] font-black px-8 py-5 rounded-2xl shadow-xl hover:shadow-2xl transition-all text-lg flex items-center justify-center gap-3 transform hover:-translate-y-1"
+                  className="w-full bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] hover:brightness-105 text-[#1E3A22] font-black px-8 py-5 rounded-2xl shadow-xl hover:shadow-2xl transition-shadow text-lg flex items-center justify-center gap-3 cursor-pointer disabled:opacity-80"
                 >
                   <Download className="w-6 h-6" />
-                  <span>{isDownloading ? `Downloading (${downloadProgress}%)...` : 'Download Lumad Lingua APK'}</span>
-                </button>
+                  <span className="tabular-nums">{isDownloading ? `Downloading (${downloadProgress}%)...` : 'Download Lumad Lingua APK'}</span>
+                </motion.button>
 
-                {isDownloading && (
-                  <div className="w-full bg-[#1E3A22]/10 rounded-full h-3 overflow-hidden">
-                    <div style={{ width: `${downloadProgress}%` }} className="bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] h-full transition-all duration-300"></div>
-                  </div>
-                )}
+                <AnimatePresence>
+                  {isDownloading && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      className="w-full bg-[#1E3A22]/10 rounded-full h-3 overflow-hidden"
+                    >
+                      <motion.div
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: downloadProgress / 100 }}
+                        transition={{ duration: 0.3, ease: 'easeOut' }}
+                        style={{ transformOrigin: 'left' }}
+                        className="bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] h-full w-full"
+                      />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
 
-                {downloadProgress === 100 && (
-                  <div className="text-xs font-bold text-[#1E3A22] bg-[#FFD54F]/30 p-3 rounded-xl animate-in fade-in text-center">
-                    Download complete! Check your Downloads folder to install.
-                  </div>
-                )}
+                <AnimatePresence>
+                  {downloadProgress === 100 && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+                      className="text-xs font-bold text-[#1E3A22] bg-[#FFD54F]/30 p-3 rounded-xl text-center flex items-center justify-center gap-2"
+                    >
+                      <CheckCircle2 className="w-4 h-4 text-[#2E5A36]" />
+                      <span>Download complete! Check your Downloads folder to install.</span>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
 
                 <p className="text-xs text-[#1E3A22]/70">
                   By downloading, you agree to support indigenous language preservation and open educational use under MIT standards.
@@ -1107,22 +1058,35 @@ export default function App() {
       <section id="manual" className="py-20 bg-[#FFFDF8]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+            className="text-center max-w-3xl mx-auto space-y-4 mb-16"
+          >
             <span className="text-xs font-extrabold uppercase tracking-widest text-[#A91D3A] bg-[#A91D3A]/10 px-3 py-1 rounded-full">
               Documentation & Support
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-[#1E3A22]">
+            <h2 className="text-3xl sm:text-4xl font-black text-[#1E3A22] [text-wrap:balance]">
               User Manual & FAQ
             </h2>
             <p className="text-[#1E3A22]/80 text-base sm:text-lg">
               Download the official PDF user manual and find answers to common questions about microphone permissions and offline sync.
             </p>
-          </div>
+          </motion.div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             
             {/* Left: PDF Manual Download Card */}
-            <div className="lg:col-span-4 bg-[#FEF8ED] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm text-center space-y-6">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              whileHover={{ y: -3 }}
+              transition={{ duration: 0.4, ease: EASE_OUT_EXPO }}
+              className="lg:col-span-4 bg-[#FEF8ED] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm text-center space-y-6"
+            >
               <div className="w-16 h-16 rounded-2xl bg-[#A91D3A] text-[#FFD54F] flex items-center justify-center mx-auto shadow-md">
                 <FileText className="w-8 h-8" />
               </div>
@@ -1130,14 +1094,20 @@ export default function App() {
               <p className="text-xs text-[#1E3A22]/70 leading-relaxed">
                 Comprehensive guide covering installation instructions, account registration, offline caching, and classroom join codes.
               </p>
-              <button
-                onClick={() => setManualModalOpen(true)}
-                className="w-full bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] hover:brightness-110 text-[#FFD54F] font-extrabold py-3.5 rounded-2xl shadow-md flex items-center justify-center gap-2 text-sm"
+              <motion.button
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                onClick={() => {
+                  setManualDownloaded(false);
+                  setManualModalOpen(true);
+                }}
+                className="w-full bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] hover:brightness-110 text-[#FFD54F] font-extrabold py-3.5 rounded-2xl shadow-md flex items-center justify-center gap-2 text-sm cursor-pointer"
               >
                 <FileText className="w-4 h-4" />
                 <span>Download User Manual (PDF)</span>
-              </button>
-            </div>
+              </motion.button>
+            </motion.div>
 
             {/* Right: Accordion FAQ */}
             <div className="lg:col-span-8 space-y-4">
@@ -1158,25 +1128,43 @@ export default function App() {
                   q: 'How do educators link student accounts using join codes?',
                   a: 'Educators can generate class join codes (e.g. MANSAKA101) from the teacher dashboard. Students simply enter the code in their App Settings to link progress and share performance analytics with their school roster.'
                 }
-              ].map((faq, idx) => (
-                <div
-                  key={idx}
-                  className="bg-[#FEF8ED] rounded-2xl border border-[#1E3A22]/10 overflow-hidden shadow-xs"
-                >
-                  <button
-                    onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                    className="w-full p-6 text-left font-extrabold text-[#1E3A22] flex justify-between items-center gap-4 hover:bg-[#2E5A36]/5 transition-colors"
+              ].map((faq, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div
+                    key={idx}
+                    className="bg-[#FEF8ED] rounded-2xl border border-[#1E3A22]/10 overflow-hidden shadow-xs"
                   >
-                    <span className="text-sm sm:text-base">{faq.q}</span>
-                    <span className="text-lg font-bold text-[#A91D3A]">{openFaq === idx ? '−' : '+'}</span>
-                  </button>
-                  {openFaq === idx && (
-                    <div className="px-6 pb-6 text-xs sm:text-sm text-[#1E3A22]/80 leading-relaxed border-t border-[#1E3A22]/10 pt-4">
-                      {faq.a}
-                    </div>
-                  )}
-                </div>
-              ))}
+                    <button
+                      onClick={() => setOpenFaq(isOpen ? null : idx)}
+                      aria-expanded={isOpen}
+                      className="w-full p-6 text-left font-extrabold text-[#1E3A22] flex justify-between items-center gap-4 hover:bg-[#2E5A36]/5 transition-colors cursor-pointer"
+                    >
+                      <span className="text-sm sm:text-base">{faq.q}</span>
+                      <motion.span
+                        animate={{ rotate: isOpen ? 180 : 0 }}
+                        transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+                        className="text-[#A91D3A] shrink-0"
+                      >
+                        <ChevronDown className="w-5 h-5" />
+                      </motion.span>
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          initial={{ opacity: 0, y: -6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -6 }}
+                          transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                          className="px-6 pb-6 text-xs sm:text-sm text-[#1E3A22]/80 leading-relaxed border-t border-[#1E3A22]/10 pt-4"
+                        >
+                          {faq.a}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
             </div>
 
           </div>
@@ -1188,60 +1176,80 @@ export default function App() {
       <section id="team" className="py-20 bg-[#FEF8ED] border-t border-b border-[#1E3A22]/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+            className="text-center max-w-3xl mx-auto space-y-4 mb-16"
+          >
             <span className="text-xs font-extrabold uppercase tracking-widest text-[#1E3A22] bg-[#2E5A36]/10 px-3 py-1 rounded-full">
               Project Creators
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-[#1E3A22]">
+            <h2 className="text-3xl sm:text-4xl font-black text-[#1E3A22] [text-wrap:balance]">
               Meet the Development Team
             </h2>
             <p className="text-[#1E3A22]/80 text-base sm:text-lg">
               Built with passion for Lumad cultural preservation and Mansaka language revitalization.
             </p>
-          </div>
+          </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            
-            {/* Team Member 1 */}
-            <div className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm text-center space-y-4">
-              <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] text-[#FFD54F] flex items-center justify-center mx-auto shadow-md">
-                <Users className="w-10 h-10" />
-              </div>
-              <h3 className="text-xl font-black text-[#1E3A22]">Project Lead & System Architect</h3>
-              <p className="text-xs text-[#A91D3A] font-bold uppercase tracking-wider">Flutter Core & Backend</p>
-              <p className="text-xs text-[#1E3A22]/70 leading-relaxed">
-                Overseeing Flutter architecture, Riverpod state management, and Cloud Firestore synchronization pipelines.
-              </p>
-            </div>
-
-            {/* Team Member 2 */}
-            <div className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm text-center space-y-4">
-              <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] text-[#1E3A22] flex items-center justify-center mx-auto shadow-md">
-                <Award className="w-10 h-10" />
-              </div>
-              <h3 className="text-xl font-black text-[#1E3A22]">UI/UX Designer & Frontend</h3>
-              <p className="text-xs text-[#A91D3A] font-bold uppercase tracking-wider">Material 3 & Branding</p>
-              <p className="text-xs text-[#1E3A22]/70 leading-relaxed">
-                Crafting the Canvas Cream palette, serpentine curriculum maps, and responsive mobile layouts.
-              </p>
-            </div>
-
-            {/* Team Member 3 */}
-            <div className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm text-center space-y-4">
-              <div className="w-24 h-24 rounded-full bg-[#A91D3A] text-[#FFD54F] flex items-center justify-center mx-auto shadow-md">
-                <BookOpen className="w-10 h-10" />
-              </div>
-              <h3 className="text-xl font-black text-[#1E3A22]">Linguistic Consultant & QA</h3>
-              <p className="text-xs text-[#A91D3A] font-bold uppercase tracking-wider">Mansaka Heritage Custodian</p>
-              <p className="text-xs text-[#1E3A22]/70 leading-relaxed">
-                Validating native pronunciations, dictionary datasets, and acoustic DTW accuracy with tribal elders.
-              </p>
-            </div>
-
+            {[
+              {
+                icon: Users,
+                iconBg: 'bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] text-[#FFD54F]',
+                title: 'Project Lead & System Architect',
+                role: 'Flutter Core & Backend',
+                desc: 'Overseeing Flutter architecture, Riverpod state management, and Cloud Firestore synchronization pipelines.',
+              },
+              {
+                icon: Award,
+                iconBg: 'bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] text-[#1E3A22]',
+                title: 'UI/UX Designer & Frontend',
+                role: 'Material 3 & Branding',
+                desc: 'Crafting the Canvas Cream palette, serpentine curriculum maps, and responsive mobile layouts.',
+              },
+              {
+                icon: BookOpen,
+                iconBg: 'bg-[#A91D3A] text-[#FFD54F]',
+                title: 'Linguistic Consultant & QA',
+                role: 'Mansaka Heritage Custodian',
+                desc: 'Validating native pronunciations, dictionary datasets, and acoustic DTW accuracy with tribal elders.',
+              },
+            ].map((member, idx) => {
+              const Icon = member.icon;
+              return (
+                <motion.div
+                  key={member.title}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  whileHover={{ y: -4 }}
+                  transition={{
+                    duration: 0.4,
+                    delay: idx * 0.08,
+                    ease: EASE_OUT_EXPO,
+                  }}
+                  className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm hover:shadow-md transition-shadow text-center space-y-4"
+                >
+                  <div className={`w-24 h-24 rounded-full ${member.iconBg} flex items-center justify-center mx-auto shadow-md`}>
+                    <Icon className="w-10 h-10" />
+                  </div>
+                  <h3 className="text-xl font-black text-[#1E3A22]">{member.title}</h3>
+                  <p className="text-xs text-[#A91D3A] font-bold uppercase tracking-wider">{member.role}</p>
+                  <p className="text-xs text-[#1E3A22]/70 leading-relaxed">
+                    {member.desc}
+                  </p>
+                </motion.div>
+              );
+            })}
           </div>
 
         </div>
       </section>
+        </>
+      )}
 
       {/* 11. FOOTER */}
       <footer className="bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] text-[#FEF8ED] py-16 border-t border-[#FFC200]/20">
@@ -1282,11 +1290,11 @@ export default function App() {
             <div className="md:col-span-3 space-y-3">
               <h4 className="font-extrabold text-sm uppercase tracking-wider text-[#FFD54F]">Navigation</h4>
               <ul className="space-y-2 text-xs text-[#FEF8ED]/80">
-                <li><a href="#about" className="hover:text-[#FFD54F] transition-colors">About System</a></li>
-                <li><a href="#features" className="hover:text-[#FFD54F] transition-colors">Core Features</a></li>
-                <li><a href="#screenshots" className="hover:text-[#FFD54F] transition-colors">Screenshots Gallery</a></li>
-                <li><a href="#demo" className="hover:text-[#FFD54F] transition-colors">Video Walkthrough</a></li>
-                <li><a href="#download" className="hover:text-[#FFD54F] transition-colors">Download APK</a></li>
+                <li><a href="#about" onClick={(e) => { if (activeLegalPage) { e.preventDefault(); navigateHome('#about'); } }} className="hover:text-[#FFD54F] transition-colors">About System</a></li>
+                <li><a href="#features" onClick={(e) => { if (activeLegalPage) { e.preventDefault(); navigateHome('#features'); } }} className="hover:text-[#FFD54F] transition-colors">Core Features</a></li>
+                <li><a href="#screenshots" onClick={(e) => { if (activeLegalPage) { e.preventDefault(); navigateHome('#screenshots'); } }} className="hover:text-[#FFD54F] transition-colors">Screenshots Gallery</a></li>
+                <li><a href="#demo" onClick={(e) => { if (activeLegalPage) { e.preventDefault(); navigateHome('#demo'); } }} className="hover:text-[#FFD54F] transition-colors">Video Walkthrough</a></li>
+                <li><a href="#download" onClick={(e) => { if (activeLegalPage) { e.preventDefault(); navigateHome('#download'); } }} className="hover:text-[#FFD54F] transition-colors">Download APK</a></li>
               </ul>
             </div>
 
@@ -1294,11 +1302,11 @@ export default function App() {
             <div className="md:col-span-4 space-y-3">
               <h4 className="font-extrabold text-sm uppercase tracking-wider text-[#FFD54F]">Resources & Legal</h4>
               <ul className="space-y-2 text-xs text-[#FEF8ED]/80">
-                <li><a href="#manual" className="hover:text-[#FFD54F] transition-colors">User Manual & FAQ</a></li>
-                <li><a href="#requirements" className="hover:text-[#FFD54F] transition-colors">System Requirements</a></li>
-                <li><a href="#" onClick={(e) => { e.preventDefault(); alert('Privacy Policy: All offline speech processing respects local privacy and data sovereignty.'); }} className="hover:text-[#FFD54F] transition-colors">Privacy Policy</a></li>
-                <li><a href="#" onClick={(e) => { e.preventDefault(); alert('Terms of Service: Built for cultural preservation under open educational standards.'); }} className="hover:text-[#FFD54F] transition-colors">Terms of Service</a></li>
-                <li><a href="#" onClick={(e) => { e.preventDefault(); alert('Mansaka Dictionary Index contains 1,200+ verified indigenous entries.'); }} className="hover:text-[#FFD54F] transition-colors">Mansaka Dictionary Index</a></li>
+                <li><a href="#manual" onClick={(e) => { if (activeLegalPage) { e.preventDefault(); navigateHome('#manual'); } }} className="hover:text-[#FFD54F] transition-colors">User Manual & FAQ</a></li>
+                <li><a href="#requirements" onClick={(e) => { if (activeLegalPage) { e.preventDefault(); navigateHome('#requirements'); } }} className="hover:text-[#FFD54F] transition-colors">System Requirements</a></li>
+                <li><a href="#/privacy-policy" onClick={(e) => { e.preventDefault(); openLegalPage('privacy'); }} className="hover:text-[#FFD54F] transition-colors">Privacy Policy</a></li>
+                <li><a href="#/terms-of-service" onClick={(e) => { e.preventDefault(); openLegalPage('terms'); }} className="hover:text-[#FFD54F] transition-colors">Terms of Service</a></li>
+                <li><a href="#screenshots" onClick={(e) => { e.preventDefault(); setActiveScreenshotTab(3); navigateHome('#screenshots'); }} className="hover:text-[#FFD54F] transition-colors">Mansaka Dictionary Index</a></li>
               </ul>
             </div>
 
@@ -1313,81 +1321,121 @@ export default function App() {
       </footer>
 
       {/* DEMO MODAL */}
-      {demoModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-[#FFFDF8] rounded-3xl max-w-3xl w-full p-6 sm:p-8 text-[#1E3A22] space-y-6 relative shadow-2xl border-4 border-[#FFC200]">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Play className="w-5 h-5 text-[#A91D3A]" />
-                <h3 className="text-xl font-black">Lumad Lingua Walkthrough Demo</h3>
-              </div>
-              <button
-                onClick={() => setDemoModalOpen(false)}
-                className="w-10 h-10 rounded-full bg-[#2E5A36]/10 hover:bg-[#2E5A36]/20 flex items-center justify-center font-bold"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="aspect-video bg-black rounded-2xl overflow-hidden relative flex items-center justify-center">
-              <img
-                src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80"
-                alt="Walkthrough Video"
-                className="w-full h-full object-cover opacity-80"
-              />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] text-[#1E3A22] px-6 py-3 rounded-2xl font-black text-lg shadow-xl animate-bounce">
-                  Playing Walkthrough (0:00 / 2:15)
+      <AnimatePresence>
+        {demoModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setDemoModalOpen(false)}
+            className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-[#FFFDF8] rounded-3xl max-w-3xl w-full p-6 sm:p-8 text-[#1E3A22] space-y-6 relative shadow-2xl border-4 border-[#FFC200]"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Play className="w-5 h-5 text-[#A91D3A]" />
+                  <h3 className="text-xl font-black">Lumad Lingua Walkthrough Demo</h3>
                 </div>
+                <motion.button
+                  whileTap={{ scale: 0.9 }}
+                  onClick={() => setDemoModalOpen(false)}
+                  aria-label="Close demo modal"
+                  className="w-10 h-10 rounded-full bg-[#2E5A36]/10 hover:bg-[#2E5A36]/20 flex items-center justify-center font-bold cursor-pointer"
+                >
+                  ✕
+                </motion.button>
               </div>
-            </div>
 
-            <p className="text-xs text-[#1E3A22]/70 text-center">
-              This video demonstrates user authentication, serpentine map navigation, 16-bit PCM pronunciation recording, and PvP duels.
-            </p>
-          </div>
-        </div>
-      )}
+              <DemoWalkthroughMotion />
+
+              <p className="text-xs text-[#1E3A22]/70 text-center">
+                This interactive walkthrough demonstrates offline launch, serpentine map navigation, 16-bit PCM pronunciation scoring, and PvP duels.
+              </p>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* USER MANUAL PDF MODAL */}
-      {manualModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-[#FFFDF8] rounded-3xl max-w-xl w-full p-6 sm:p-8 text-[#1E3A22] space-y-6 relative shadow-2xl border-4 border-[#2E5A36]">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <FileText className="w-5 h-5 text-[#A91D3A]" />
-                <h3 className="text-xl font-black">User Manual PDF Ready</h3>
-              </div>
-              <button
-                onClick={() => setManualModalOpen(false)}
-                className="w-10 h-10 rounded-full bg-[#2E5A36]/10 hover:bg-[#2E5A36]/20 flex items-center justify-center font-bold"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="bg-[#FEF8ED] p-6 rounded-2xl border border-[#1E3A22]/10 space-y-3 text-center">
-              <div className="w-12 h-12 rounded-2xl bg-[#A91D3A] text-white flex items-center justify-center mx-auto">
-                <FileText className="w-6 h-6" />
-              </div>
-              <h4 className="font-extrabold text-lg text-[#1E3A22]">lumad_lingua_user_manual.pdf</h4>
-              <p className="text-xs text-[#1E3A22]/70">File Size: 4.2 MB • 24 Pages with step-by-step screenshots.</p>
-            </div>
-
-            <button
-              onClick={() => {
-                alert('User Manual PDF download started successfully!');
-                setManualModalOpen(false);
-              }}
-              className="w-full bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] text-[#1E3A22] font-black py-4 rounded-2xl shadow-lg flex items-center justify-center gap-2 hover:brightness-105"
+      <AnimatePresence>
+        {manualModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setManualModalOpen(false)}
+            className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-[#FFFDF8] rounded-3xl max-w-xl w-full p-6 sm:p-8 text-[#1E3A22] space-y-6 relative shadow-2xl border-4 border-[#2E5A36]"
             >
-              <Download className="w-5 h-5" />
-              <span>Download PDF to Device</span>
-            </button>
-          </div>
-        </div>
-      )}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <FileText className="w-5 h-5 text-[#A91D3A]" />
+                  <h3 className="text-xl font-black">User Manual PDF Ready</h3>
+                </div>
+                <motion.button
+                  whileTap={{ scale: 0.9 }}
+                  onClick={() => setManualModalOpen(false)}
+                  aria-label="Close user manual modal"
+                  className="w-10 h-10 rounded-full bg-[#2E5A36]/10 hover:bg-[#2E5A36]/20 flex items-center justify-center font-bold cursor-pointer"
+                >
+                  ✕
+                </motion.button>
+              </div>
+
+              <div className="bg-[#FEF8ED] p-6 rounded-2xl border border-[#1E3A22]/10 space-y-3 text-center">
+                <div className="w-12 h-12 rounded-2xl bg-[#A91D3A] text-white flex items-center justify-center mx-auto">
+                  <FileText className="w-6 h-6" />
+                </div>
+                <h4 className="font-extrabold text-lg text-[#1E3A22]">lumad_lingua_user_manual.pdf</h4>
+                <p className="text-xs text-[#1E3A22]/70">File Size: 4.2 MB · 24 Pages with step-by-step screenshots.</p>
+              </div>
+
+              <AnimatePresence>
+                {manualDownloaded && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    className="bg-[#2E5A36]/10 text-[#1E3A22] text-xs font-bold p-3 rounded-xl flex items-center justify-center gap-2"
+                  >
+                    <CheckCircle2 className="w-4 h-4 text-[#2E5A36]" />
+                    <span>User Manual PDF download started!</span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <motion.button
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                onClick={() => setManualDownloaded(true)}
+                className="w-full bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] text-[#1E3A22] font-black py-4 rounded-2xl shadow-lg flex items-center justify-center gap-2 hover:brightness-105 cursor-pointer"
+              >
+                <Download className="w-5 h-5" />
+                <span>{manualDownloaded ? 'Download Started' : 'Download PDF to Device'}</span>
+              </motion.button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
     </div>
+    </MotionConfig>
   );
 }
