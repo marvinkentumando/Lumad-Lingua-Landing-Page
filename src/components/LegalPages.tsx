@@ -85,7 +85,7 @@ const termsSections = [
     title: '1. Acceptance of Terms',
     icon: FileText,
     content: [
-      'By downloading, installing, or accessing the Lumad Lingua mobile application (APK) or landing portal, you agree to these Terms of Service. If you are using the platform on behalf of a school or community learning program, you confirm that you have authority to accept these terms for your classroom.',
+      'By downloading, installing, or accessing the Lumad Lingua mobile application (APK), website version, or landing portal, you agree to these Terms of Service. If you are using the platform on behalf of a school or community learning program, you confirm that you have authority to accept these terms for your classroom.',
     ],
   },
   {

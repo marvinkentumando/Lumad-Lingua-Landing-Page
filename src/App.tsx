@@ -12,8 +12,6 @@ import {
   useSpring,
 } from 'motion/react';
 import LegalPages, { LegalPageType } from './components/LegalPages';
-import ShowcaseMotionGraphic from './components/ShowcaseMotionGraphic';
-import DemoWalkthroughMotion from './components/DemoWalkthroughMotion';
 import {
   Download,
   Play,
@@ -36,17 +34,27 @@ import {
   Zap,
   Cpu,
   AlertCircle,
-  QrCode
+  QrCode,
+  Globe,
+  Laptop,
+  Check,
+  Copy,
+  ExternalLink
 } from 'lucide-react';
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
+const WEBSITE_APP_URL = 'https://lumad-lingua-app.vercel.app/';
 
 export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeScreenshotTab, setActiveScreenshotTab] = useState(0);
   const [demoModalOpen, setDemoModalOpen] = useState(false);
+  const [copiedWebLink, setCopiedWebLink] = useState(false);
   const [manualModalOpen, setManualModalOpen] = useState(false);
-  const [manualDownloaded, setManualDownloaded] = useState(false);
+  const [downloadedManuals, setDownloadedManuals] = useState<{
+    learner: boolean;
+    admin: boolean;
+  }>({ learner: false, admin: false });
   const [downloadProgress, setDownloadProgress] = useState(0);
   const [isDownloading, setIsDownloading] = useState(false);
   // FAQ Accordion State
@@ -112,26 +120,34 @@ export default function App() {
     {
       title: 'Serpentine Curriculum Map',
       category: 'Learning Path',
-      desc: 'Winding 3D stage checkpoints, lesson stars, and unit reward chests designed for immersive progression.',
-      tag: 'Interactive Map'
+      desc: 'Winding stage checkpoints, lesson stars, and unit mastery progress bars designed for immersive Mansaka progression.',
+      tag: 'Interactive Map',
+      image: '/assets/aistudio/learning_path_c6772d7b.png',
+      alt: 'Lumad Lingua Learning Path screen showing Learn Mansaka curriculum map and unit mastery progress'
     },
     {
       title: 'On-Device ML Pronunciation Lab',
       category: 'Acoustic Lab',
-      desc: '16-bit PCM signal processing, DTW time warping, HMM Viterbi scoring, and dual pitch contour graphs.',
-      tag: '100% Offline AI'
+      desc: 'Listen to native Mansaka speaker references at adjustable playback speeds and record your voice for instant on-device pronunciation scoring.',
+      tag: '100% Offline AI',
+      image: '/assets/aistudio/acoustic_lab_1d59d092.png',
+      alt: 'Lumad Lingua Acoustic Lab screen showing Pronunciation practice for madyaw na masurom'
     },
     {
-      title: 'Streak & Ancestral Shop',
+      title: 'Profile, Streaks & Achievements',
       category: 'Gamification',
-      desc: 'Protect practice streaks with Streak Freezes, 2X XP boosters, and unlock Paratina Silver avatar frames.',
-      tag: 'Rewards & Cosmetics'
+      desc: 'Track daily learning streaks, total XP, earned crystals, custom avatar frames, and unlockable achievement badges.',
+      tag: 'Rewards & Milestones',
+      image: '/assets/aistudio/gamification_ee4731d6.png',
+      alt: 'Lumad Lingua Profile and Gamification screen showing XP, crystals, streak, and unlocked achievements'
     },
     {
       title: 'Mansaka Dictionary & Bookmarks',
       category: 'Dictionary',
-      desc: 'Offline vocabulary archive with category filters, slow-motion audio playback (1.0x, 0.75x, 0.5x), and persistent study bookmarks.',
-      tag: 'Offline Lexicon'
+      desc: 'Offline vocabulary archive with instant search, part-of-speech filters, and persistent study bookmarks.',
+      tag: 'Offline Lexicon',
+      image: '/assets/aistudio/dictionary_8d01b277.png',
+      alt: 'Lumad Lingua Mansaka Dictionary screen showing searchable vocabulary entries and category filters'
     }
   ];
 
@@ -206,7 +222,7 @@ export default function App() {
             <a href="#team" onClick={(e) => { if (activeLegalPage) { e.preventDefault(); navigateHome('#team'); } }} className="hover:text-[#A91D3A] transition-colors">Team</a>
           </nav>
 
-          {/* CTA Download Button */}
+          {/* CTA Download & Web App Button */}
           <div className="hidden sm:flex items-center gap-4">
             <motion.a
               href="#download"
@@ -214,10 +230,10 @@ export default function App() {
               whileTap={{ scale: 0.96 }}
               transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
               onClick={(e) => { if (activeLegalPage) { e.preventDefault(); navigateHome('#download'); } }}
-              className="bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] hover:brightness-105 text-[#1E3A22] font-bold px-5 py-3 rounded-xl shadow-md hover:shadow-lg transition-shadow flex items-center gap-2"
+              className="bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] hover:brightness-105 text-[#1E3A22] font-bold px-5 py-3 rounded-xl shadow-md hover:shadow-lg transition-shadow flex items-center gap-2 whitespace-nowrap shrink-0"
             >
               <Download className="w-4 h-4" />
-              <span>Download APK</span>
+              <span>Get the App</span>
             </motion.a>
           </div>
 
@@ -313,12 +329,23 @@ export default function App() {
               Team
             </a>
             <a
+              href={WEBSITE_APP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMobileMenuOpen(false)}
+              className="mt-2 bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] text-[#FFD54F] font-bold py-3 rounded-xl text-center shadow-md flex items-center justify-center gap-2"
+            >
+              <Globe className="w-5 h-5" />
+              <span>Open Website Version</span>
+              <ExternalLink className="w-4 h-4 opacity-80" />
+            </a>
+            <a
               href="#download"
               onClick={(e) => {
                 if (activeLegalPage) { e.preventDefault(); navigateHome('#download'); }
                 else setMobileMenuOpen(false);
               }}
-              className="mt-2 bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] text-[#1E3A22] font-bold py-3 rounded-xl text-center shadow-md flex items-center justify-center gap-2"
+              className="bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] text-[#1E3A22] font-bold py-3 rounded-xl text-center shadow-md flex items-center justify-center gap-2"
             >
               <Download className="w-5 h-5" />
               <span>Download APK v1.0.0</span>
@@ -361,7 +388,7 @@ export default function App() {
                 transition={{ duration: 0.45, delay: 0.08, ease: EASE_OUT_EXPO }}
                 className="text-lg sm:text-xl text-[#1E3A22]/80 font-medium max-w-2xl mx-auto lg:mx-0 leading-relaxed"
               >
-                An interactive mobile app featuring offline speech scoring, gamified learning paths, and real-time PvP duels dedicated to protecting indigenous Lumad heritage.
+                An interactive mobile and web app featuring offline speech scoring, gamified learning paths, and real-time PvP duels dedicated to protecting indigenous Lumad heritage.
               </motion.p>
 
               {/* Action Buttons */}
@@ -369,27 +396,42 @@ export default function App() {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.45, delay: 0.16, ease: EASE_OUT_EXPO }}
-                className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4"
+                className="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 pt-4"
               >
                 <motion.a
                   href="#download"
                   whileHover={{ y: -3 }}
                   whileTap={{ scale: 0.97 }}
                   transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-                  className="w-full sm:w-auto bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] hover:brightness-105 text-[#1E3A22] font-extrabold px-8 py-4 rounded-2xl shadow-lg hover:shadow-xl transition-shadow flex items-center justify-center gap-3 text-lg"
+                  className="w-full sm:w-auto bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] hover:brightness-105 text-[#1E3A22] font-extrabold px-6 py-4 rounded-2xl shadow-lg hover:shadow-xl transition-shadow flex items-center justify-center gap-2.5 text-base whitespace-nowrap shrink-0"
                 >
                   <Download className="w-5 h-5" />
-                  <span>Download APK v1.0.0</span>
+                  <span>Download APK</span>
+                </motion.a>
+
+                <motion.a
+                  href={WEBSITE_APP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  whileHover={{ y: -3 }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                  className="w-full sm:w-auto bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] hover:brightness-110 text-[#FEF8ED] font-extrabold px-6 py-4 rounded-2xl shadow-md hover:shadow-lg transition-shadow flex items-center justify-center gap-2.5 text-base whitespace-nowrap shrink-0"
+                >
+                  <Globe className="w-5 h-5 text-[#FFD54F]" />
+                  <span>Website Version</span>
+                  <ExternalLink className="w-4 h-4 text-[#FFD54F]/85" />
                 </motion.a>
 
                 <motion.button
+                  type="button"
                   whileHover={{ y: -3 }}
                   whileTap={{ scale: 0.97 }}
                   transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
                   onClick={() => setDemoModalOpen(true)}
-                  className="w-full sm:w-auto bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] hover:brightness-110 text-[#FEF8ED] font-extrabold px-8 py-4 rounded-2xl shadow-md hover:shadow-lg transition-shadow flex items-center justify-center gap-3 text-lg cursor-pointer"
+                  className="w-full sm:w-auto bg-[#FFFDF8] border-2 border-[#1E3A22]/20 hover:border-[#1E3A22]/40 text-[#1E3A22] font-extrabold px-6 py-4 rounded-2xl shadow-xs hover:shadow-md transition-all flex items-center justify-center gap-2.5 text-base cursor-pointer whitespace-nowrap shrink-0"
                 >
-                  <Play className="w-5 h-5 fill-current text-[#FFD54F]" />
+                  <Play className="w-5 h-5 fill-current text-[#A91D3A]" />
                   <span>Watch Demo</span>
                 </motion.button>
               </motion.div>
@@ -403,7 +445,11 @@ export default function App() {
               >
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#2E5A36]" />
-                  <span>Android 8.0+ Compatible</span>
+                  <span>Android 8.0+ APK</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#2E5A36]" />
+                  <span>Web Browser Ready</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#2E5A36]" />
@@ -420,7 +466,6 @@ export default function App() {
               className="lg:col-span-5 order-1 lg:order-2 flex justify-center"
             >
               <div className="relative w-full max-w-xl flex items-center justify-center animate-float">
-                <div className="absolute w-[420px] h-[420px] bg-gradient-to-tr from-[#FFC200]/30 to-[#2E5A36]/30 rounded-full blur-3xl pointer-events-none"></div>
                 <img
                   src="/assets/aistudio/lumad_waves_cf3fbc60.gif"
                   alt="Lumad Lingua Waving Character"
@@ -502,7 +547,7 @@ export default function App() {
               <div className="w-14 h-14 rounded-2xl bg-[#A91D3A] flex items-center justify-center text-[#FFD54F] mb-6 shadow-md">
                 <Cpu className="w-7 h-7" />
               </div>
-              <h3 className="text-xl font-bold text-[#1E3A22] mb-3">Offline-First AI</h3>
+              <h3 className="text-xl font-bold text-[#1E3A22] mb-3">Offline First Functionality</h3>
               <p className="text-[#1E3A22]/70 text-sm leading-relaxed">
                 Deploying robust on-device speech evaluation for remote mountain communities without reliable internet access.
               </p>
@@ -693,7 +738,7 @@ export default function App() {
               Application Screenshots & Modules
             </h2>
             <p className="text-[#1E3A22]/80 text-base sm:text-lg">
-              Take a closer look at the polished Flutter user interface and live motion previews across key operational modules.
+              Take a closer look at real screenshots from the Lumad Lingua mobile application across key operational modules.
             </p>
           </motion.div>
 
@@ -757,7 +802,21 @@ export default function App() {
             </div>
 
             <div className="lg:col-span-6 flex justify-center">
-              <ShowcaseMotionGraphic activeTab={activeScreenshotTab} />
+              <div className="relative w-full max-w-sm rounded-3xl bg-gradient-to-br from-[#2E5A36]/12 via-[#FFFDF8] to-[#FFC200]/15 border border-[#1E3A22]/10 p-4 sm:p-6 flex items-center justify-center shadow-inner">
+                <AnimatePresence mode="wait">
+                  <motion.img
+                    key={screenshots[activeScreenshotTab].image}
+                    src={screenshots[activeScreenshotTab].image}
+                    alt={screenshots[activeScreenshotTab].alt}
+                    referrerPolicy="no-referrer"
+                    initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -10, scale: 0.98 }}
+                    transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+                    className="w-auto max-h-[500px] h-auto object-contain rounded-2xl drop-shadow-2xl"
+                  />
+                </AnimatePresence>
+              </div>
             </div>
           </div>
 
@@ -782,7 +841,7 @@ export default function App() {
               Watch Lumad Lingua in Action
             </h2>
             <p className="text-[#1E3A22]/80 text-base sm:text-lg">
-              A comprehensive 2-minute walkthrough covering app launch, lesson navigation, on-device audio scoring, and PvP duels.
+              A comprehensive walkthrough covering app launch, lesson navigation, on-device audio scoring, and PvP duels.
             </p>
           </motion.div>
 
@@ -793,10 +852,17 @@ export default function App() {
             transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
             className="max-w-4xl mx-auto bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] rounded-3xl p-4 sm:p-6 shadow-2xl border-4 border-[#FFC200] relative overflow-hidden"
           >
-            <DemoWalkthroughMotion
-              compact
-              onOpenFullDemo={() => setDemoModalOpen(true)}
-            />
+            <div className="relative rounded-2xl overflow-hidden aspect-video bg-black shadow-inner">
+              <iframe
+                src="https://player.vimeo.com/video/1254951022?autopause=0&player_id=0&app_id=58479"
+                title="Giverola_LumadLingua_DemoVideo"
+                className="w-full h-full border-0"
+                allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+                loading="lazy"
+              />
+            </div>
           </motion.div>
 
         </div>
@@ -912,7 +978,7 @@ export default function App() {
         </div>
       </section>
 
-      {/* 8. DOWNLOAD & INSTALLATION SECTION WITH QR CODE PREVIEW */}
+      {/* 8. DOWNLOAD APK & WEBSITE VERSION SECTION */}
       <section id="download" className="py-20 bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] text-[#FEF8ED] relative overflow-hidden">
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#FFC200_1px,transparent_1px)] [background-size:16px_16px]"></div>
         
@@ -920,132 +986,213 @@ export default function App() {
           
           <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
             <span className="text-xs font-extrabold uppercase tracking-widest text-[#FFD54F] bg-[#FFD54F]/20 px-3 py-1 rounded-full">
-              Get Started Today
+              Mobile & Web Access
             </span>
-            <h2 className="text-3xl sm:text-5xl font-black text-[#FEF8ED]">
-              Download Lumad Lingua APK
+            <h2 className="text-3xl sm:text-5xl font-black text-[#FEF8ED] [text-wrap:balance]">
+              Download the APK or Use the Website Version
             </h2>
             <p className="text-[#FEF8ED]/80 text-base sm:text-lg">
-              Install the official Android application package and begin preserving indigenous Mansaka heritage today.
+              Install the Android application package for full offline mobile play, or open the Website Version right in your browser across desktop, iOS, and Android.
             </p>
           </div>
 
-          {/* Version Box & Download Card with QR Code */}
-          <div className="max-w-3xl mx-auto bg-[#FFFDF8] text-[#1E3A22] p-8 sm:p-12 rounded-3xl shadow-2xl border-4 border-[#FFC200] mb-16">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-6 pb-8 border-b border-[#1E3A22]/10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            
+            {/* Left: Android APK Download Card */}
+            <div className="lg:col-span-7 bg-[#FFFDF8] text-[#1E3A22] p-7 sm:p-10 rounded-3xl shadow-2xl border-4 border-[#FFC200] flex flex-col justify-between">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#A91D3A]">Android Stable Release</span>
-                <h3 className="text-2xl font-black text-[#1E3A22] mt-1">v1.0.0 (Build 1)</h3>
-                <p className="text-xs text-[#1E3A22]/70 mt-1">File Size: 48.5 MB • Released: May 2026</p>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#1E3A22]/10">
+                  <div>
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#A91D3A]">Android Stable Release</span>
+                    <h3 className="text-2xl font-black text-[#1E3A22] mt-1">APK v1.0.0 (Build 1)</h3>
+                    <p className="text-xs text-[#1E3A22]/70 mt-1">File Size: 48.5 MB · Released: May 2026</p>
+                  </div>
+                  <div className="bg-[#FEF8ED] px-4 py-2 rounded-xl text-xs font-extrabold border border-[#1E3A22]/20 self-start sm:self-auto">
+                    SHA-256 Verified
+                  </div>
+                </div>
+
+                <div className="py-7 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
+                  {/* Download Action */}
+                  <div className="sm:col-span-8 text-center sm:text-left space-y-4">
+                    <motion.button
+                      whileHover={{ y: -2 }}
+                      whileTap={{ scale: 0.98 }}
+                      transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                      onClick={startDownload}
+                      disabled={isDownloading}
+                      className="w-full bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] hover:brightness-105 text-[#1E3A22] font-black px-6 py-4 rounded-2xl shadow-xl hover:shadow-2xl transition-shadow text-base sm:text-lg flex items-center justify-center gap-3 cursor-pointer disabled:opacity-80"
+                    >
+                      <Download className="w-5 h-5" />
+                      <span className="tabular-nums">{isDownloading ? `Downloading (${downloadProgress}%)...` : 'Download Lumad Lingua APK'}</span>
+                    </motion.button>
+
+                    <AnimatePresence>
+                      {isDownloading && (
+                        <motion.div
+                          initial={{ opacity: 0, y: -4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0 }}
+                          className="w-full bg-[#1E3A22]/10 rounded-full h-3 overflow-hidden"
+                        >
+                          <motion.div
+                            initial={{ scaleX: 0 }}
+                            animate={{ scaleX: downloadProgress / 100 }}
+                            transition={{ duration: 0.3, ease: 'easeOut' }}
+                            style={{ transformOrigin: 'left' }}
+                            className="bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] h-full w-full"
+                          />
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    <AnimatePresence>
+                      {downloadProgress === 100 && (
+                        <motion.div
+                          initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+                          className="text-xs font-bold text-[#1E3A22] bg-[#FFD54F]/30 p-3 rounded-xl text-center flex items-center justify-center gap-2"
+                        >
+                          <CheckCircle2 className="w-4 h-4 text-[#2E5A36]" />
+                          <span>Download complete! Check your Downloads folder to install.</span>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    <p className="text-xs text-[#1E3A22]/70">
+                      Recommended for Android 8.0+ learners seeking full offline speech scoring and local SQLite lessons.
+                    </p>
+                  </div>
+
+                  {/* QR Code Preview */}
+                  <div className="sm:col-span-4 flex flex-col items-center justify-center bg-[#FEF8ED] p-5 rounded-2xl border border-[#1E3A22]/10 text-center">
+                    <div className="w-24 h-24 bg-[#FFFDF8] border-2 border-[#1E3A22] rounded-xl flex items-center justify-center mb-2.5 shadow-inner">
+                      <QrCode className="w-16 h-16 text-[#1E3A22]" />
+                    </div>
+                    <span className="text-xs font-black text-[#1E3A22]">Scan for APK</span>
+                    <span className="text-[10px] text-[#1E3A22]/70 mt-0.5">Install on Android</span>
+                  </div>
+                </div>
               </div>
-              <div className="bg-[#FEF8ED] px-4 py-2 rounded-xl text-xs font-extrabold border border-[#1E3A22]/20">
-                SHA-256 Verified
+
+              {/* Step-by-Step Installation Guide */}
+              <div className="space-y-3.5 pt-6 border-t border-[#1E3A22]/10">
+                <h4 className="font-extrabold text-[#1E3A22] text-xs uppercase tracking-wider">
+                  Android APK Installation Steps:
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div className="bg-[#FEF8ED] p-3.5 rounded-xl border border-[#1E3A22]/10 flex items-start gap-2.5">
+                    <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] text-[#FFD54F] flex items-center justify-center font-bold shrink-0">1</div>
+                    <div>
+                      <h5 className="font-bold text-[#1E3A22]">Download APK</h5>
+                      <p className="text-[#1E3A22]/70 mt-0.5">Click the gold button above to save the package.</p>
+                    </div>
+                  </div>
+
+                  <div className="bg-[#FEF8ED] p-3.5 rounded-xl border border-[#1E3A22]/10 flex items-start gap-2.5">
+                    <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] text-[#FFD54F] flex items-center justify-center font-bold shrink-0">2</div>
+                    <div>
+                      <h5 className="font-bold text-[#1E3A22]">Allow Unknown Sources</h5>
+                      <p className="text-[#1E3A22]/70 mt-0.5">Enable browser install permission if prompted.</p>
+                    </div>
+                  </div>
+
+                  <div className="bg-[#FEF8ED] p-3.5 rounded-xl border border-[#1E3A22]/10 flex items-start gap-2.5">
+                    <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] text-[#FFD54F] flex items-center justify-center font-bold shrink-0">3</div>
+                    <div>
+                      <h5 className="font-bold text-[#1E3A22]">Tap Install</h5>
+                      <p className="text-[#1E3A22]/70 mt-0.5">Open the downloaded APK from notifications.</p>
+                    </div>
+                  </div>
+
+                  <div className="bg-[#FEF8ED] p-3.5 rounded-xl border border-[#1E3A22]/10 flex items-start gap-2.5">
+                    <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] text-[#FFD54F] flex items-center justify-center font-bold shrink-0">4</div>
+                    <div>
+                      <h5 className="font-bold text-[#1E3A22]">Launch App</h5>
+                      <p className="text-[#1E3A22]/70 mt-0.5">Learn offline as Guest or sync your account.</p>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div className="py-8 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-              
-              {/* Left Download Action */}
-              <div className="md:col-span-8 text-center md:text-left space-y-6">
-                <motion.button
-                  whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.98 }}
-                  transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-                  onClick={startDownload}
-                  disabled={isDownloading}
-                  className="w-full bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] hover:brightness-105 text-[#1E3A22] font-black px-8 py-5 rounded-2xl shadow-xl hover:shadow-2xl transition-shadow text-lg flex items-center justify-center gap-3 cursor-pointer disabled:opacity-80"
-                >
-                  <Download className="w-6 h-6" />
-                  <span className="tabular-nums">{isDownloading ? `Downloading (${downloadProgress}%)...` : 'Download Lumad Lingua APK'}</span>
-                </motion.button>
+            {/* Right: Website Version (Web App) Card */}
+            <div className="lg:col-span-5 bg-[#FFFDF8] text-[#1E3A22] p-7 sm:p-10 rounded-3xl shadow-2xl border border-[#FEF8ED]/30 flex flex-col justify-between space-y-6">
+              <div className="space-y-6">
+                <div className="flex items-start justify-between gap-4 pb-6 border-b border-[#1E3A22]/10">
+                  <div>
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#2E5A36]">Instant Browser Edition</span>
+                    <h3 className="text-2xl font-black text-[#1E3A22] mt-1">Website Version</h3>
+                    <p className="text-xs text-[#1E3A22]/70 mt-1">Zero Download · Desktop, iOS & Android</p>
+                  </div>
+                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] text-[#FFD54F] flex items-center justify-center shadow-md shrink-0">
+                    <Laptop className="w-6 h-6" />
+                  </div>
+                </div>
 
-                <AnimatePresence>
-                  {isDownloading && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -4 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0 }}
-                      className="w-full bg-[#1E3A22]/10 rounded-full h-3 overflow-hidden"
-                    >
-                      <motion.div
-                        initial={{ scaleX: 0 }}
-                        animate={{ scaleX: downloadProgress / 100 }}
-                        transition={{ duration: 0.3, ease: 'easeOut' }}
-                        style={{ transformOrigin: 'left' }}
-                        className="bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] h-full w-full"
-                      />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                <p className="text-sm text-[#1E3A22]/80 leading-relaxed">
+                  Prefer learning from a laptop, Chromebook, tablet, or iPhone? Access the Lumad Lingua Website Version directly in any modern browser without installing an APK.
+                </p>
 
-                <AnimatePresence>
-                  {downloadProgress === 100 && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 6, scale: 0.98 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
-                      className="text-xs font-bold text-[#1E3A22] bg-[#FFD54F]/30 p-3 rounded-xl text-center flex items-center justify-center gap-2"
-                    >
-                      <CheckCircle2 className="w-4 h-4 text-[#2E5A36]" />
-                      <span>Download complete! Check your Downloads folder to install.</span>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-
-                <p className="text-xs text-[#1E3A22]/70">
-                  By downloading, you agree to support indigenous language preservation and open educational use under MIT standards.
+                <ul className="space-y-3 text-xs sm:text-sm text-[#1E3A22]/85">
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle2 className="w-4 h-4 text-[#2E5A36] shrink-0 mt-0.5" />
+                    <span>Interactive Mansaka lessons, audio dictionary, and practice quizzes</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle2 className="w-4 h-4 text-[#2E5A36] shrink-0 mt-0.5" />
+                    <span>Compatible with Chrome, Safari, Edge, and Firefox across all devices</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle2 className="w-4 h-4 text-[#2E5A36] shrink-0 mt-0.5" />
+                    <span>Ideal for classrooms, computer labs, and non-Android users</span>
+                  </li>
+                </ul>
+                <p className="text-xs font-bold text-[#2E5A36] bg-[#FEF8ED] border border-[#1E3A22]/10 rounded-xl px-3.5 py-2.5 truncate">
+                  lumad-lingua-app.vercel.app
                 </p>
               </div>
 
-              {/* Right QR Code Preview */}
-              <div className="md:col-span-4 flex flex-col items-center justify-center bg-[#FEF8ED] p-6 rounded-2xl border border-[#1E3A22]/10 text-center">
-                <div className="w-28 h-28 bg-[#FFFDF8] border-2 border-[#1E3A22] rounded-xl flex items-center justify-center mb-3 shadow-inner">
-                  <QrCode className="w-20 h-20 text-[#1E3A22]" />
-                </div>
-                <span className="text-xs font-black text-[#1E3A22]">Scan to Download</span>
-                <span className="text-[10px] text-[#1E3A22]/70 mt-0.5">Point phone camera to install on Android</span>
-              </div>
+              <div className="space-y-3 pt-4 border-t border-[#1E3A22]/10">
+                <motion.a
+                  href={WEBSITE_APP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                  className="w-full bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] hover:brightness-110 text-[#FFD54F] font-black px-6 py-4 rounded-2xl shadow-lg hover:shadow-xl transition-all text-base flex items-center justify-center gap-2.5"
+                >
+                  <Globe className="w-5 h-5" />
+                  <span>Open Website Version</span>
+                  <ExternalLink className="w-4 h-4 opacity-85" />
+                </motion.a>
 
-            </div>
-
-            {/* Step-by-Step Installation Guide */}
-            <div className="space-y-4 pt-6 border-t border-[#1E3A22]/10">
-              <h4 className="font-extrabold text-[#1E3A22] text-sm uppercase tracking-wider">
-                Step-by-Step Installation Guide:
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                <div className="bg-[#FEF8ED] p-4 rounded-xl border border-[#1E3A22]/10 flex items-start gap-3">
-                  <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] text-[#FFD54F] flex items-center justify-center font-bold shrink-0">1</div>
-                  <div>
-                    <h5 className="font-bold text-[#1E3A22]">Download APK</h5>
-                    <p className="text-[#1E3A22]/70 mt-0.5">Click the gold button above to save the installation file.</p>
-                  </div>
-                </div>
-
-                <div className="bg-[#FEF8ED] p-4 rounded-xl border border-[#1E3A22]/10 flex items-start gap-3">
-                  <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] text-[#FFD54F] flex items-center justify-center font-bold shrink-0">2</div>
-                  <div>
-                    <h5 className="font-bold text-[#1E3A22]">Allow Unknown Sources</h5>
-                    <p className="text-[#1E3A22]/70 mt-0.5">Enable app installation from browser settings if prompted.</p>
-                  </div>
-                </div>
-
-                <div className="bg-[#FEF8ED] p-4 rounded-xl border border-[#1E3A22]/10 flex items-start gap-3">
-                  <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] text-[#FFD54F] flex items-center justify-center font-bold shrink-0">3</div>
-                  <div>
-                    <h5 className="font-bold text-[#1E3A22]">Tap Install</h5>
-                    <p className="text-[#1E3A22]/70 mt-0.5">Open the downloaded APK in your notifications bar.</p>
-                  </div>
-                </div>
-
-                <div className="bg-[#FEF8ED] p-4 rounded-xl border border-[#1E3A22]/10 flex items-start gap-3">
-                  <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] text-[#FFD54F] flex items-center justify-center font-bold shrink-0">4</div>
-                  <div>
-                    <h5 className="font-bold text-[#1E3A22]">Launch App</h5>
-                    <p className="text-[#1E3A22]/70 mt-0.5">Explore as Guest or sign in to sync across devices.</p>
-                  </div>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (navigator.clipboard) {
+                      navigator.clipboard.writeText(WEBSITE_APP_URL).catch(() => {});
+                    }
+                    setCopiedWebLink(true);
+                    setTimeout(() => setCopiedWebLink(false), 2200);
+                  }}
+                  className="w-full bg-[#FEF8ED] hover:bg-[#1E3A22]/5 text-[#1E3A22] font-bold px-4 py-3 rounded-xl border border-[#1E3A22]/15 transition-colors text-xs flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  {copiedWebLink ? (
+                    <>
+                      <Check className="w-4 h-4 text-[#2E5A36]" />
+                      <span>Link Copied: lumad-lingua-app.vercel.app</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-4 h-4 text-[#1E3A22]/70" />
+                      <span>Copy Website Link to Share</span>
+                    </>
+                  )}
+                </button>
               </div>
             </div>
 
@@ -1099,7 +1246,7 @@ export default function App() {
                 whileTap={{ scale: 0.97 }}
                 transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
                 onClick={() => {
-                  setManualDownloaded(false);
+                  setDownloadedManuals({ learner: false, admin: false });
                   setManualModalOpen(true);
                 }}
                 className="w-full bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] hover:brightness-110 text-[#FFD54F] font-extrabold py-3.5 rounded-2xl shadow-md flex items-center justify-center gap-2 text-sm cursor-pointer"
@@ -1197,53 +1344,61 @@ export default function App() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
               {
-                icon: Users,
-                iconBg: 'bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] text-[#FFD54F]',
-                title: 'Project Lead & System Architect',
-                role: 'Flutter Core & Backend',
-                desc: 'Overseeing Flutter architecture, Riverpod state management, and Cloud Firestore synchronization pipelines.',
+                image: '/assets/aistudio/Aires_3b4845e7.png',
+                backdropClass: 'bg-gradient-to-b from-[#2E5A36]/12 via-[#FEF8ED] to-[#2E5A36]/20 border-[#2E5A36]/15',
+                glowClass: 'bg-[#2E5A36]/20',
+                title: 'Aires Jhoy Giverola',
+                role: 'Project Lead',
+                desc: 'Overseeing project direction, Flutter architecture coordination, and milestone delivery for Lumad Lingua.',
               },
               {
-                icon: Award,
-                iconBg: 'bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] text-[#1E3A22]',
-                title: 'UI/UX Designer & Frontend',
-                role: 'Material 3 & Branding',
-                desc: 'Crafting the Canvas Cream palette, serpentine curriculum maps, and responsive mobile layouts.',
+                image: '/assets/aistudio/Marvin_e6caa4ca.png',
+                backdropClass: 'bg-gradient-to-b from-[#FFC200]/15 via-[#FEF8ED] to-[#FFC200]/25 border-[#FFC200]/30',
+                glowClass: 'bg-[#FFC200]/25',
+                title: 'Marvin Ken Tumando',
+                role: 'UI/UX Designer',
+                desc: 'Crafting the Canvas Cream palette, serpentine curriculum maps, and responsive mobile user interfaces.',
               },
               {
-                icon: BookOpen,
-                iconBg: 'bg-[#A91D3A] text-[#FFD54F]',
-                title: 'Linguistic Consultant & QA',
-                role: 'Mansaka Heritage Custodian',
-                desc: 'Validating native pronunciations, dictionary datasets, and acoustic DTW accuracy with tribal elders.',
+                image: '/assets/aistudio/Kathy_4a55f363.png',
+                backdropClass: 'bg-gradient-to-b from-[#A91D3A]/10 via-[#FEF8ED] to-[#A91D3A]/18 border-[#A91D3A]/15',
+                glowClass: 'bg-[#A91D3A]/15',
+                title: 'Kathy Claire Laureto',
+                role: 'Backend',
+                desc: 'Engineering Cloud Firestore synchronization pipelines, offline data storage, and multiplayer backend services.',
               },
-            ].map((member, idx) => {
-              const Icon = member.icon;
-              return (
-                <motion.div
-                  key={member.title}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  whileHover={{ y: -4 }}
-                  transition={{
-                    duration: 0.4,
-                    delay: idx * 0.08,
-                    ease: EASE_OUT_EXPO,
-                  }}
-                  className="bg-[#FFFDF8] p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm hover:shadow-md transition-shadow text-center space-y-4"
-                >
-                  <div className={`w-24 h-24 rounded-full ${member.iconBg} flex items-center justify-center mx-auto shadow-md`}>
-                    <Icon className="w-10 h-10" />
-                  </div>
+            ].map((member, idx) => (
+              <motion.div
+                key={member.title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                whileHover={{ y: -4 }}
+                transition={{
+                  duration: 0.4,
+                  delay: idx * 0.08,
+                  ease: EASE_OUT_EXPO,
+                }}
+                className="bg-[#FFFDF8] p-6 sm:p-8 rounded-3xl border border-[#1E3A22]/10 shadow-sm hover:shadow-md transition-shadow text-center space-y-5 group"
+              >
+                <div className={`relative h-64 rounded-2xl border overflow-hidden pt-4 px-4 flex items-end justify-center ${member.backdropClass}`}>
+                  <div className={`absolute -bottom-8 w-44 h-44 rounded-full blur-2xl pointer-events-none ${member.glowClass}`} />
+                  <img
+                    src={member.image}
+                    alt={`${member.title} — ${member.role}`}
+                    referrerPolicy="no-referrer"
+                    className="relative z-10 h-full w-auto max-w-full object-contain object-bottom drop-shadow-md group-hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
+                <div className="space-y-2">
                   <h3 className="text-xl font-black text-[#1E3A22]">{member.title}</h3>
                   <p className="text-xs text-[#A91D3A] font-bold uppercase tracking-wider">{member.role}</p>
-                  <p className="text-xs text-[#1E3A22]/70 leading-relaxed">
+                  <p className="text-xs text-[#1E3A22]/70 leading-relaxed pt-1">
                     {member.desc}
                   </p>
-                </motion.div>
-              );
-            })}
+                </div>
+              </motion.div>
+            ))}
           </div>
 
         </div>
@@ -1295,6 +1450,7 @@ export default function App() {
                 <li><a href="#screenshots" onClick={(e) => { if (activeLegalPage) { e.preventDefault(); navigateHome('#screenshots'); } }} className="hover:text-[#FFD54F] transition-colors">Screenshots Gallery</a></li>
                 <li><a href="#demo" onClick={(e) => { if (activeLegalPage) { e.preventDefault(); navigateHome('#demo'); } }} className="hover:text-[#FFD54F] transition-colors">Video Walkthrough</a></li>
                 <li><a href="#download" onClick={(e) => { if (activeLegalPage) { e.preventDefault(); navigateHome('#download'); } }} className="hover:text-[#FFD54F] transition-colors">Download APK</a></li>
+                <li><a href={WEBSITE_APP_URL} target="_blank" rel="noopener noreferrer" className="hover:text-[#FFD54F] transition-colors inline-flex items-center gap-1"><span>Website Version</span><ExternalLink className="w-3 h-3" /></a></li>
               </ul>
             </div>
 
@@ -1354,10 +1510,19 @@ export default function App() {
                 </motion.button>
               </div>
 
-              <DemoWalkthroughMotion />
+              <div className="aspect-video w-full bg-black rounded-2xl overflow-hidden shadow-inner">
+                <iframe
+                  src="https://player.vimeo.com/video/1254951022?autoplay=1&autopause=0&player_id=0&app_id=58479"
+                  title="Giverola_LumadLingua_DemoVideo"
+                  className="w-full h-full border-0"
+                  allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allowFullScreen
+                />
+              </div>
 
               <p className="text-xs text-[#1E3A22]/70 text-center">
-                This interactive walkthrough demonstrates offline launch, serpentine map navigation, 16-bit PCM pronunciation scoring, and PvP duels.
+                This walkthrough demonstrates app launch, serpentine map navigation, 16-bit PCM pronunciation scoring, and PvP duels.
               </p>
             </motion.div>
           </motion.div>
@@ -1381,12 +1546,12 @@ export default function App() {
               exit={{ opacity: 0, scale: 0.96, y: 8 }}
               transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-[#FFFDF8] rounded-3xl max-w-xl w-full p-6 sm:p-8 text-[#1E3A22] space-y-6 relative shadow-2xl border-4 border-[#2E5A36]"
+              className="bg-[#FFFDF8] rounded-3xl max-w-2xl w-full p-6 sm:p-8 text-[#1E3A22] space-y-6 relative shadow-2xl border-4 border-[#2E5A36]"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <FileText className="w-5 h-5 text-[#A91D3A]" />
-                  <h3 className="text-xl font-black">User Manual PDF Ready</h3>
+                  <h3 className="text-xl font-black">User Manual PDFs Ready</h3>
                 </div>
                 <motion.button
                   whileTap={{ scale: 0.9 }}
@@ -1398,38 +1563,127 @@ export default function App() {
                 </motion.button>
               </div>
 
-              <div className="bg-[#FEF8ED] p-6 rounded-2xl border border-[#1E3A22]/10 space-y-3 text-center">
-                <div className="w-12 h-12 rounded-2xl bg-[#A91D3A] text-white flex items-center justify-center mx-auto">
-                  <FileText className="w-6 h-6" />
+              <p className="text-xs sm:text-sm text-[#1E3A22]/75">
+                Choose the official PDF guide tailored for your role in Lumad Lingua.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* 1. Learner User Manual */}
+                <div className="bg-[#FEF8ED] p-5 rounded-2xl border border-[#1E3A22]/10 flex flex-col justify-between space-y-4">
+                  <div className="space-y-3 text-center">
+                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] text-[#FFD54F] flex items-center justify-center mx-auto shadow-sm">
+                      <BookOpen className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#2E5A36]">
+                        For Learners
+                      </span>
+                      <h4 className="font-black text-base text-[#1E3A22] mt-0.5">
+                        Learner User Manual
+                      </h4>
+                      <p className="text-[11px] font-bold text-[#1E3A22]/60 mt-0.5">
+                        lumad_lingua_learner_manual.pdf
+                      </p>
+                    </div>
+                    <p className="text-xs text-[#1E3A22]/75 leading-relaxed">
+                      Covers APK installation, offline lessons, Pronunciation Lab, Mansaka dictionary, and Lingua Duels.
+                    </p>
+                    <p className="text-[11px] font-bold text-[#1E3A22]/65 tabular-nums">
+                      3.4 MB · 18 Pages
+                    </p>
+                  </div>
+
+                  <motion.button
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.97 }}
+                    transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                    onClick={() =>
+                      setDownloadedManuals((prev) => ({ ...prev, learner: true }))
+                    }
+                    className="w-full bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] text-[#1E3A22] font-black py-3 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 text-xs sm:text-sm hover:brightness-105 cursor-pointer"
+                  >
+                    {downloadedManuals.learner ? (
+                      <>
+                        <CheckCircle2 className="w-4 h-4 text-[#1E3A22]" />
+                        <span>Download Started</span>
+                      </>
+                    ) : (
+                      <>
+                        <Download className="w-4 h-4" />
+                        <span>Download Learner PDF</span>
+                      </>
+                    )}
+                  </motion.button>
                 </div>
-                <h4 className="font-extrabold text-lg text-[#1E3A22]">lumad_lingua_user_manual.pdf</h4>
-                <p className="text-xs text-[#1E3A22]/70">File Size: 4.2 MB · 24 Pages with step-by-step screenshots.</p>
+
+                {/* 2. Admin & Educator User Manual */}
+                <div className="bg-[#FEF8ED] p-5 rounded-2xl border border-[#1E3A22]/10 flex flex-col justify-between space-y-4">
+                  <div className="space-y-3 text-center">
+                    <div className="w-12 h-12 rounded-2xl bg-[#A91D3A] text-[#FFD54F] flex items-center justify-center mx-auto shadow-sm">
+                      <School className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#A91D3A]">
+                        For Admins & Educators
+                      </span>
+                      <h4 className="font-black text-base text-[#1E3A22] mt-0.5">
+                        Admin & Educator Manual
+                      </h4>
+                      <p className="text-[11px] font-bold text-[#1E3A22]/60 mt-0.5">
+                        lumad_lingua_admin_educator_manual.pdf
+                      </p>
+                    </div>
+                    <p className="text-xs text-[#1E3A22]/75 leading-relaxed">
+                      Covers class join codes, student roster management, analytics reports, and curriculum administration.
+                    </p>
+                    <p className="text-[11px] font-bold text-[#1E3A22]/65 tabular-nums">
+                      4.6 MB · 26 Pages
+                    </p>
+                  </div>
+
+                  <motion.button
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.97 }}
+                    transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                    onClick={() =>
+                      setDownloadedManuals((prev) => ({ ...prev, admin: true }))
+                    }
+                    className="w-full bg-gradient-to-br from-[#2E5A36] via-[#1E3A22] to-[#142917] text-[#FFD54F] font-black py-3 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 text-xs sm:text-sm hover:brightness-110 cursor-pointer"
+                  >
+                    {downloadedManuals.admin ? (
+                      <>
+                        <CheckCircle2 className="w-4 h-4 text-[#FFD54F]" />
+                        <span>Download Started</span>
+                      </>
+                    ) : (
+                      <>
+                        <Download className="w-4 h-4" />
+                        <span>Download Admin & Educator PDF</span>
+                      </>
+                    )}
+                  </motion.button>
+                </div>
               </div>
 
               <AnimatePresence>
-                {manualDownloaded && (
+                {(downloadedManuals.learner || downloadedManuals.admin) && (
                   <motion.div
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
-                    className="bg-[#2E5A36]/10 text-[#1E3A22] text-xs font-bold p-3 rounded-xl flex items-center justify-center gap-2"
+                    className="bg-[#2E5A36]/10 text-[#1E3A22] text-xs font-bold p-3 rounded-xl flex items-center justify-center gap-2 text-center"
                   >
-                    <CheckCircle2 className="w-4 h-4 text-[#2E5A36]" />
-                    <span>User Manual PDF download started!</span>
+                    <CheckCircle2 className="w-4 h-4 text-[#2E5A36] shrink-0" />
+                    <span>
+                      {downloadedManuals.learner && downloadedManuals.admin
+                        ? 'Both Learner and Admin & Educator PDF downloads started!'
+                        : downloadedManuals.learner
+                          ? 'Learner User Manual PDF download started!'
+                          : 'Admin & Educator User Manual PDF download started!'}
+                    </span>
                   </motion.div>
                 )}
               </AnimatePresence>
-
-              <motion.button
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.98 }}
-                transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-                onClick={() => setManualDownloaded(true)}
-                className="w-full bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] text-[#1E3A22] font-black py-4 rounded-2xl shadow-lg flex items-center justify-center gap-2 hover:brightness-105 cursor-pointer"
-              >
-                <Download className="w-5 h-5" />
-                <span>{manualDownloaded ? 'Download Started' : 'Download PDF to Device'}</span>
-              </motion.button>
             </motion.div>
           </motion.div>
         )}
