@@ -46,6 +46,7 @@ import {
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
 const WEBSITE_APP_URL = 'https://lumad-lingua-app.vercel.app/';
 const ADMIN_EDUCATOR_URL = 'https://lumad-lingua-admin-educator.vercel.app/';
+const APK_DOWNLOAD_URL = 'https://github.com/marvinkentumando/Lumad-Lingua-Landing-Page/releases/download/Lumad_Lingua/Giverola_LumadLingua.apk';
 
 export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -58,8 +59,7 @@ export default function App() {
     learner: boolean;
     admin: boolean;
   }>({ learner: false, admin: false });
-  const [downloadProgress, setDownloadProgress] = useState(0);
-  const [isDownloading, setIsDownloading] = useState(false);
+  const [apkDownloadStarted, setApkDownloadStarted] = useState(false);
   // FAQ Accordion State
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [activeSection, setActiveSection] = useState<string>('about');
@@ -204,20 +204,8 @@ export default function App() {
     }
   ];
 
-  // Handle simulated APK download
-  const startDownload = () => {
-    setIsDownloading(true);
-    setDownloadProgress(0);
-    const interval = setInterval(() => {
-      setDownloadProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          setIsDownloading(false);
-          return 100;
-        }
-        return prev + 20;
-      });
-    }, 400);
+  const handleApkDownload = () => {
+    setApkDownloadStarted(true);
   };
 
   return (
@@ -1216,39 +1204,21 @@ export default function App() {
                 <div className="py-7 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
                   {/* Download Action */}
                   <div className="sm:col-span-8 text-center sm:text-left space-y-4">
-                    <motion.button
+                    <motion.a
+                      href={APK_DOWNLOAD_URL}
+                      download="Giverola_LumadLingua.apk"
                       whileHover={{ y: -2 }}
                       whileTap={{ scale: 0.98 }}
                       transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-                      onClick={startDownload}
-                      disabled={isDownloading}
-                      className="w-full bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] hover:brightness-105 text-[#1E3A22] font-black px-6 py-4 rounded-2xl shadow-xl hover:shadow-2xl transition-shadow text-base sm:text-lg flex items-center justify-center gap-3 cursor-pointer disabled:opacity-80"
+                      onClick={handleApkDownload}
+                      className="w-full bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] hover:brightness-105 text-[#1E3A22] font-black px-6 py-4 rounded-2xl shadow-xl hover:shadow-2xl transition-shadow text-base sm:text-lg flex items-center justify-center gap-3 cursor-pointer"
                     >
                       <Download className="w-5 h-5" />
-                      <span className="tabular-nums">{isDownloading ? `Downloading (${downloadProgress}%)...` : 'Download Lumad Lingua APK'}</span>
-                    </motion.button>
+                      <span>Download Lumad Lingua APK</span>
+                    </motion.a>
 
                     <AnimatePresence>
-                      {isDownloading && (
-                        <motion.div
-                          initial={{ opacity: 0, y: -4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0 }}
-                          className="w-full bg-[#1E3A22]/10 rounded-full h-3 overflow-hidden"
-                        >
-                          <motion.div
-                            initial={{ scaleX: 0 }}
-                            animate={{ scaleX: downloadProgress / 100 }}
-                            transition={{ duration: 0.3, ease: 'easeOut' }}
-                            style={{ transformOrigin: 'left' }}
-                            className="bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] h-full w-full"
-                          />
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-
-                    <AnimatePresence>
-                      {downloadProgress === 100 && (
+                      {apkDownloadStarted && (
                         <motion.div
                           initial={{ opacity: 0, y: 6, scale: 0.98 }}
                           animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -1256,8 +1226,8 @@ export default function App() {
                           transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
                           className="text-xs font-bold text-[#1E3A22] bg-[#FFD54F]/30 p-3 rounded-xl text-center flex items-center justify-center gap-2"
                         >
-                          <CheckCircle2 className="w-4 h-4 text-[#2E5A36]" />
-                          <span>Download complete! Check your Downloads folder to install.</span>
+                          <CheckCircle2 className="w-4 h-4 text-[#2E5A36] shrink-0" />
+                          <span>Download started! Check your Downloads folder for Giverola_LumadLingua.apk.</span>
                         </motion.div>
                       )}
                     </AnimatePresence>
