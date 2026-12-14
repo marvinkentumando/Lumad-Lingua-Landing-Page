@@ -12,6 +12,7 @@ import {
   useSpring,
   useMotionValue,
 } from 'motion/react';
+import { QRCodeSVG } from 'qrcode.react';
 import LegalPages, { LegalPageType } from './components/LegalPages';
 import {
   Download,
@@ -35,7 +36,6 @@ import {
   Zap,
   Cpu,
   AlertCircle,
-  QrCode,
   Globe,
   Laptop,
   Check,
@@ -1237,24 +1237,36 @@ export default function App() {
                     </p>
                   </div>
 
-                  {/* QR Code Preview with Scanner Sweep */}
-                  <motion.div
+                  {/* Real Scannable QR Code for APK */}
+                  <motion.a
+                    href={APK_DOWNLOAD_URL}
+                    download="Giverola_LumadLingua.apk"
+                    onClick={handleApkDownload}
                     whileHover={{ y: -2, scale: 1.02 }}
                     transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-                    className="sm:col-span-4 flex flex-col items-center justify-center bg-[#FEF8ED] p-5 rounded-2xl border border-[#1E3A22]/10 text-center"
+                    aria-label="Scan or click to download Giverola_LumadLingua.apk"
+                    className="sm:col-span-4 flex flex-col items-center justify-center bg-[#FEF8ED] p-4 rounded-2xl border border-[#1E3A22]/10 text-center group"
                   >
-                    <div className="relative w-24 h-24 bg-[#FFFDF8] border-2 border-[#1E3A22] rounded-xl flex items-center justify-center mb-2.5 shadow-inner overflow-hidden">
-                      <QrCode className="w-16 h-16 text-[#1E3A22]" />
+                    <div className="relative w-28 h-28 bg-white border-2 border-[#1E3A22] rounded-xl flex items-center justify-center mb-2.5 p-1.5 shadow-inner overflow-hidden">
+                      <QRCodeSVG
+                        value={APK_DOWNLOAD_URL}
+                        size={96}
+                        bgColor="#FFFFFF"
+                        fgColor="#1E3A22"
+                        level="M"
+                        title="QR Code to download Lumad Lingua APK"
+                        className="w-full h-full"
+                      />
                       <motion.div
                         aria-hidden="true"
-                        animate={{ y: [-34, 34, -34] }}
-                        transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
-                        className="absolute inset-x-2 h-0.5 bg-gradient-to-r from-transparent via-[#A91D3A] to-transparent opacity-80 pointer-events-none"
+                        animate={{ y: [-40, 40, -40] }}
+                        transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+                        className="absolute inset-x-2 h-0.5 bg-gradient-to-r from-transparent via-[#A91D3A] to-transparent opacity-35 pointer-events-none"
                       />
                     </div>
-                    <span className="text-xs font-black text-[#1E3A22]">Scan for APK</span>
+                    <span className="text-xs font-black text-[#1E3A22] group-hover:text-[#A91D3A] transition-colors">Scan for APK</span>
                     <span className="text-[10px] text-[#1E3A22]/70 mt-0.5">Install on Android</span>
-                  </motion.div>
+                  </motion.a>
                 </div>
               </div>
 
