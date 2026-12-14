@@ -1868,39 +1868,65 @@ export default function App() {
                       <h4 className="font-black text-base text-[#1E3A22] mt-0.5">
                         Learner User Manual
                       </h4>
-                      <p className="text-[11px] font-bold text-[#1E3A22]/60 mt-0.5">
-                        lumad_lingua_learner_manual.pdf
+                      <p className="text-[11px] font-bold text-[#1E3A22]/60 mt-0.5 break-all">
+                        Giverola_LumadLingua_UserManual_Learner.pdf
                       </p>
                     </div>
                     <p className="text-xs text-[#1E3A22]/75 leading-relaxed">
-                      Covers APK installation, offline lessons, Pronunciation Lab, Mansaka dictionary, and Lingua Duels.
+                      Covers guest mode, serpentine curriculum, flashcards, Pronunciation Lab, dictionary, Lingua Duels, rewards, Elder Mode, and FAQ.
                     </p>
                     <p className="text-[11px] font-bold text-[#1E3A22]/65 tabular-nums">
-                      3.4 MB · 18 Pages
+                      15.8 MB · 31 Pages
                     </p>
                   </div>
 
-                  <motion.button
-                    whileHover={{ y: -2 }}
-                    whileTap={{ scale: 0.97 }}
-                    transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-                    onClick={() =>
-                      setDownloadedManuals((prev) => ({ ...prev, learner: true }))
-                    }
-                    className="w-full bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] text-[#1E3A22] font-black py-3 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 text-xs sm:text-sm hover:brightness-105 cursor-pointer"
-                  >
-                    {downloadedManuals.learner ? (
-                      <>
-                        <CheckCircle2 className="w-4 h-4 text-[#1E3A22]" />
-                        <span>Download Started</span>
-                      </>
-                    ) : (
-                      <>
-                        <Download className="w-4 h-4" />
-                        <span>Download Learner PDF</span>
-                      </>
-                    )}
-                  </motion.button>
+                  <div className="space-y-2">
+                    <motion.a
+                      href="/assets/aistudio/Giverola_LumadLingua_UserManual__Learner__d3158fd0.pdf"
+                      download="Giverola_LumadLingua_UserManual_Learner.pdf"
+                      whileHover={{ y: -2 }}
+                      whileTap={{ scale: 0.97 }}
+                      transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                      onClick={() =>
+                        setDownloadedManuals((prev) => ({ ...prev, learner: true }))
+                      }
+                      className="w-full bg-gradient-to-br from-[#FFD54F] via-[#FFC200] to-[#FFA000] text-[#1E3A22] font-black py-3 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 text-xs sm:text-sm hover:brightness-105 cursor-pointer"
+                    >
+                      {downloadedManuals.learner ? (
+                        <>
+                          <CheckCircle2 className="w-4 h-4 text-[#1E3A22]" />
+                          <span>Download Started</span>
+                        </>
+                      ) : (
+                        <>
+                          <Download className="w-4 h-4" />
+                          <span>Download Learner PDF</span>
+                        </>
+                      )}
+                    </motion.a>
+
+                    <div className="flex items-center justify-center gap-3 pt-0.5 text-xs font-extrabold">
+                      <a
+                        href="/assets/aistudio/Giverola_LumadLingua_UserManual__Learner__d3158fd0.pdf"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[#2E5A36] hover:underline py-1"
+                      >
+                        <span>View PDF</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                      <span className="text-[#1E3A22]/25" aria-hidden="true">·</span>
+                      <a
+                        href={WEBSITE_APP_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[#A91D3A] hover:underline py-1"
+                      >
+                        <span>Open Web App</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
+                  </div>
                 </div>
 
                 {/* 2. Admin & Educator User Manual */}
@@ -1916,12 +1942,12 @@ export default function App() {
                       <h4 className="font-black text-base text-[#1E3A22] mt-0.5">
                         Admin & Educator Manual
                       </h4>
-                      <p className="text-[11px] font-bold text-[#1E3A22]/60 mt-0.5">
-                        Lumad_Lingua_Admin_Educator_User_Manual.pdf
+                      <p className="text-[11px] font-bold text-[#1E3A22]/60 mt-0.5 break-all">
+                        Giverola_LumadLingua_UserManual_Admin_Educator.pdf
                       </p>
                     </div>
                     <p className="text-xs text-[#1E3A22]/75 leading-relaxed">
-                      Covers web console sign-in, staff provisioning, classroom cohorts, mastery analytics, curriculum authoring, and audit logs.
+                      Covers web console sign-in, staff provisioning, classroom cohorts, mastery analytics, curriculum & audio authoring, and audit logs.
                     </p>
                     <p className="text-[11px] font-bold text-[#1E3A22]/65 tabular-nums">
                       3.4 MB · 21 Pages
@@ -1930,8 +1956,8 @@ export default function App() {
 
                   <div className="space-y-2">
                     <motion.a
-                      href="/assets/aistudio/User_Manual_for_Admin___Educators_6659b4a8.pdf"
-                      download="Lumad_Lingua_Admin_Educator_User_Manual.pdf"
+                      href="/assets/aistudio/Giverola_LumadLingua_UserManual__Admin___Educator__5f001aa5.pdf"
+                      download="Giverola_LumadLingua_UserManual_Admin_Educator.pdf"
                       whileHover={{ y: -2 }}
                       whileTap={{ scale: 0.97 }}
                       transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
@@ -1955,7 +1981,7 @@ export default function App() {
 
                     <div className="flex items-center justify-center gap-3 pt-0.5 text-xs font-extrabold">
                       <a
-                        href="/assets/aistudio/User_Manual_for_Admin___Educators_6659b4a8.pdf"
+                        href="/assets/aistudio/Giverola_LumadLingua_UserManual__Admin___Educator__5f001aa5.pdf"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-[#2E5A36] hover:underline py-1"
